@@ -411,31 +411,36 @@ bool getBus(Bus bus[], unsigned short id, Route route[]) {
         return true;
 }
 
-
+// this is get driver function the same as the one before but this one is for driver right
+// so it takes driver[], id, and route as an input and use them as it wants.
+// it is just the same structure like don't waste my energy i am already dead
+// like it is the same as before like only the variable name changes okay.
+// i am not going to explain again.
 bool getDriver(Driver driver[], unsigned short id, Route route[]) {
     unsigned short routDR = 0;
     bool bRoutDr = false;
 
     if(driver[id].isDriverDeleted) {
-        cout << "can not show deleted driver" << endl;
+    	cout << " " << endl;
+    	cout << "+==================================+" << endl;
+        cout << "	can not show deleted driver" << endl;
+        cout << "+==================================+" << endl;
         return false;
     }
 
-      if (id >= currentDriverId) {                     
-        cout << "driver Id doesn't exist" << endl;
+    if (id >= currentDriverId || driver[id].driverId != id) {                     
+    	cout << " " << endl;
+    	cout << "+=================================+" << endl;
+        cout << "    driver Id doesn't exist" << endl;
+        cout << "+=================================+" << endl;
         return false;
     }
-
-    if(driver[id].driverId != id) {
-        cout << "driver Id doesn't exist" << endl;
-        return false;
-    }
-
-        cout << "--- driver Id " << id << "---" << endl;
-        cout << "Driver full name: " << driver[id].driverFullName << endl;
-        cout << "Driver Id: " << driver[id].driverId << endl;
-        cout << "Driver favorable distance: " << driver[id].driverFavorableDistance << endl;
-        cout << "driver Availability: ";
+    	cout << " " << endl;
+    	cout << "+=============driver Id " << id << "=============+" << endl;
+    	cout << "Driver full name: " << driver[id].driverFullName << endl;
+    	cout << "Driver Id: " << driver[id].driverId << endl;
+    	cout << "Driver favorable distance: " << driver[id].driverFavorableDistance << endl;
+    	cout << "driver Availability: ";
         if(driver[id].isAvailable){
             cout << "True" << endl;
         } else { 
@@ -455,74 +460,102 @@ bool getDriver(Driver driver[], unsigned short id, Route route[]) {
         cout << "Driver assigned Route distance is: " << route[routDR].distanceInKm << "KM" << endl;
         cout << "Assigned Bus ID for this route is: " << route[routDR].assignedBus.busId << endl;
         cout << "Assigned Bus seat capacity for this drivers: " << route[routDR].assignedBus.busSeatCapacity << endl;
-        }
-
+        cout << "+========================================================+"
         cout << " " << endl;
-        cout << " " << endl;
+        }  
 
         return true;
 }
 
+// This is also the same as before which gets the route as you can see it takes
+// route[] and its id so so it can do its job so like it is the same as the two before okay so
+// i am not going to explain again. so it is just getter.
 bool getRoute(Route route[], unsigned short id) {
-	 	if (id >= currentRouteId) {                  // ← ADD
+	 	if (id >= currentRouteId || route[id].routeId != id) {
+	 		cout << "+================================+" << endl;                
             cout << "route id doesn't exist" << endl;
-            return false;
-        }
-        if(route[id].routeId != id){
-            cout << "route id doesn't exist" << endl;
+            cout << "+================================+" << endl;
             return false;
         }
 
         if(route[id].isRouteDeleted) {
-            cout << "can not show deleted route" << endl;
+        	cout << "+================================+" << endl;
+            cout << "  can not show deleted route" << endl;
+            cout << "+================================+" << endl;
             return false;
         }
-        cout << "--- route Id " << route[id].routeId << "---" << endl;
+
+        cout << " " << endl;
+        cout << "===========route Id " << route[id].routeId << "============" << endl;
         cout << "From: " << route[id].busStartingPoint << endl;
         cout << "to: " << route[id].busDestinationPoint << endl;
         cout << "Distance: " << route[id].distanceInKm << endl;
         if(route[id].assignedBus.isAvailable){
-            cout << "assigned bus Id: " << route[id].assignedBus.busId << endl;
-            cout << "assigned bus seat capacity: " << route[id].assignedBus.busSeatCapacity << endl;
-            cout << "is the bus Available: False" << endl;
+            cout << "Assigned bus Id: " << route[id].assignedBus.busId << endl;
+            cout << "Assigned bus seat capacity: " << route[id].assignedBus.busSeatCapacity << endl;
+            cout << "Is the bus Available: False" << endl;
         } else {
             cout << "Bus is not assigned to this route" << endl;
         }
 
         if(route[id].assignedDriver.isAvailable) {
-            cout << "assigned Driver full name: " << route[id].assignedDriver.driverFullName << endl;
-            cout << "assigned Driver id: " << route[id].assignedDriver.driverId << endl;
-            cout << "is the driver Available: false" << endl;
+            cout << "Assigned Driver full name: " << route[id].assignedDriver.driverFullName << endl;
+            cout << "Assigned Driver id: " << route[id].assignedDriver.driverId << endl;
+            cout << "Is the driver Available: false" << endl;
         } else {
             cout << "Driver is not assigned to this route" << endl;
         }
-        cout << "---------" << endl;
-        cout << " " << endl;
+        cout << "=============================================================" << endl;
         cout << " " << endl;
         return true;
 }
 
 
-
-
-
+// okay this function might look a little complex but it is not really let me explain.
+// what this function does assign bus to a route it. so it the function takes bus[], bus id and 
+// route and route id so like it uses this input to do its job so like as i said it just assign bus to route okay.
+// we took this steps. 1. check - we check if the bus or route is deleted and if the bus or route is already takes.
+//					   2. then it does its long checking like if statement check i don't know if i could do this with 
+//						  other way like it might i am sure there is better way i don't have that much time to think it 
+//						  though so i just stick with this one. so what it does is like check for the route length or distance
+//						  because we assign bus to route based on the route distance and bus seat capacity, like bus seat capacity
+//						  means how far they can go like ain't now way 12 seat mini bus goes like 800km so that was the logic so 
+//						  is what the if statement doing.
+//                        - if route distance is < 80km we assign 12 seat buses.
+// 						  - if route distance is between 120km and 80km we assign 30 seat buses.
+//						  - if route distance is between 180km and 120km we assign  50 seat buses.
+// 						  - if route distance is between 800km and 180km we assign 80 seat buses
+//						3. after we identified which category the bus fall we assign thing like like the thing u see
+//						   like after the ifs like that is what i did that is all nothing else.
 
 bool AssignBus(Bus bus[], unsigned short bc, Route route[], unsigned short routeId) {
     unsigned short busSeatCapacity = bus[bc].busSeatCapacity;
     float routeLength = route[routeId].distanceInKm;
 
     if(bus[bc].isBusDeleted || route[routeId].isRouteDeleted) {
-        cout << "bus or route deleted" << endl;
+    	cout << " " << endl;
+    	cout << "+================================+" << endl;
+        cout << "   bus or route deleted" << endl;
+        cout << "+================================+" << endl;
+        cout << " " << endl;
         return false;
     }
 
     if(!bus[bc].isAvailable) {
-        cout << "bus is already taken" << endl;
+    	cout << " " << endl;
+    	cout << "+================================+" << endl;
+        cout << "    bus is already taken" << endl;
+        cout << "+================================+" << endl;
+        cout << " " << endl;
         return false;
     }
 
     if (route[routeId].assignedBus.busId != 0) {
-        cout << "Route already has a bus" << endl;
+    	cout << " " << endl;
+    	cout << "+================================+" << endl;
+        cout << "    Route already has a bus" << endl;
+        cout << "+================================+" << endl;
+        cout << " " << endl;
         return false;
     }
     
@@ -531,8 +564,12 @@ bool AssignBus(Bus bus[], unsigned short bc, Route route[], unsigned short route
         route[routeId].assignedBus.busSeatCapacity = bus[bc].busSeatCapacity;
         route[routeId].assignedBus.isAvailable = false;
         bus[bc].isAvailable = false;
-
-        cout << "bus assigned with seat capacity of 80" << endl;
+		
+		cout << " " << endl;
+		cout << "+=======================================+" << endl;
+        cout << "  bus assigned with seat capacity of 80" << endl;
+        cout << "+=======================================+" << endl;
+        cout << " " << endl;
         return true;
     } else if(routeLength >= 120 && routeLength <= 180 && busSeatCapacity <= 50 && busSeatCapacity > 30) {
         route[routeId].assignedBus.busId = bus[bc].busId;
@@ -540,8 +577,11 @@ bool AssignBus(Bus bus[], unsigned short bc, Route route[], unsigned short route
         route[routeId].assignedBus.isAvailable = false;
         bus[bc].isAvailable = false;
 
-
-        cout << "bus assigned with seat capacity of 50" << endl;
+        cout << " " << endl;
+        cout << "+=======================================+" << endl;
+        cout << "  bus assigned with seat capacity of 50" << endl;
+        cout << "+=======================================+" << endl;
+        cout << " " << endl;
         return true;
     } else if(routeLength >= 80 && routeLength < 120 && busSeatCapacity <= 30 && busSeatCapacity > 12) {
         route[routeId].assignedBus.busId = bus[bc].busId;
@@ -549,7 +589,11 @@ bool AssignBus(Bus bus[], unsigned short bc, Route route[], unsigned short route
         route[routeId].assignedBus.isAvailable = false;
         bus[bc].isAvailable = false;
 
-        cout << "bus assigned with seat capacity of 30" << endl;
+        cout << " " << endl;
+        cout << "+========================================+" << endl;
+        cout << "  bus assigned with seat capacity of 30" << endl;
+        cout << "+========================================+" << endl;
+        cout << " " << endl;
         return true;
     } else if(routeLength < 80 && routeLength > 0 && busSeatCapacity == 12) {
         route[routeId].assignedBus.busId = bus[bc].busId;
@@ -557,32 +601,65 @@ bool AssignBus(Bus bus[], unsigned short bc, Route route[], unsigned short route
         route[routeId].assignedBus.isAvailable = false;
         bus[bc].isAvailable = false;
 
-        cout << "bus assigned with seat capacity of 12" << endl;
+        cout << " " << endl;
+        cout << "+===========================================+" << endl;
+        cout << "   bus assigned with seat capacity of 12" << endl;
+        cout << "+===========================================+" << endl;
+        cout << " " << endl;
         return true;
     } else {
+    	cout << " " << endl;
+    	cout << "+=================================================================+" << endl;
         cout << "Bus not assigned check the bus seat capacity and route length" << endl;
+        cout << "+==================================================================+" << endl;
+        cout << " " << endl;
         return false;
     }
 }
 
+// okay this is also similar function as the one before but for driver what we do is
+// we assign driver for a route. we take driver[], driver id, route[] and route id and we use those to
+// assign driver to a route. so here is the steps: 
+// 				step 1. the first thing i did is to calculate result it is float as you can see right below
+//						like what i did is like so my logic is like the system forces a driver to take route which is
+//						5 below or 5 up from his picked distance like if he picked 50km if there is something b/n 45km to 55km
+//						the system force it to take it he can tolerate 5km that is why i deducted driver favorable distance from route length
+//						so it might be positive or negative right so it doesn't matter it is not the actual distance what we want is the result
+//						shouldn't be more than 5 or less than -5 because that is like the range it should be -5 means like it is less than 5
+//						from what he want and +5 greater by 5 from what he want so those are manageable so he gonna take that.
+//				step 2. check if there is errors.
+//				step 3. assign the driver if it is in its favorable or the system range.
+//						so ya that is how it is made.
 bool AssignDriver(Driver driver[], unsigned short dc, Route route[], unsigned short rc) {
     float driverFavorableDistance = driver[dc].driverFavorableDistance;
     float routeLength = route[rc].distanceInKm;
     float result = routeLength - driverFavorableDistance;
 
     if(driver[dc].isDriverDeleted || route[rc].isRouteDeleted){
-        cout << "driver or route deleted so get out" << endl;
+    	cout << " " << endl;
+    	cout << "+======================================+" << endl;
+        cout << "  driver or route deleted so get out" << endl;
+        cout << "+======================================+" << endl;
+        cout << " " << endl;
         return false;
     }
 
     if(!driver[dc].isAvailable) {
-        cout << "driver already taken" << endl;
+    	cout << " " << endl;
+    	cout << "+==========================+" << endl;
+        cout << "   driver already taken" << endl;
+        cout << "+==========================+" << enld;
+        cout << " " << endl;
         return false;
     }
 
 
-    if (route[rc].assignedDriver.driverId != 0) {     // ← ADD these 4 lines
-        cout << "Route already has a driver" << endl;
+    if (route[rc].assignedDriver.driverId != 0) {
+    	cout << " " << endl;
+    	cout << "+=============================+" << endl;   
+        cout << "  Route already has a driver" << endl;
+        cout << "+=============================+" << enld;
+        cout << " " << endl;
         return false;
     }
 
@@ -593,14 +670,23 @@ bool AssignDriver(Driver driver[], unsigned short dc, Route route[], unsigned sh
         route[rc].assignedDriver.isAvailable = false;
         driver[dc].isAvailable = false;
 
-        cout << "Driver is assigned" << endl;
+        cout << " " << endl;
+        cout << "+=============================+" << endl;
+        cout << "     Driver is assigned" << endl;
+        cout << "+=============================+" << endl;
+        cout << " " << endl;
         return true;
     } else {
-        cout << "Driver is not assigned" << endl;
+    	cout << " " << endl;
+    	cout << "+=========================+" << endl;
+        cout << "  Driver is not assigned" << endl;
+        cout << "+=========================+" << endl;
         return false;
     }
 }
 
+
+// again this function looks complex but nahh it is not
 bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
     // lets find all the unassigned bus.
     // letsfind all the un assingend driver.
