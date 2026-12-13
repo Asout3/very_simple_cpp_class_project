@@ -1,8 +1,8 @@
-
 #include <iostream>
 
 using namespace std;
 
+// This are the main structs no need to explain.
 struct Bus {
     unsigned short busId;
     unsigned short busSeatCapacity;

@@ -43,6 +43,9 @@ string viewOnly[5][2] = {
         {"user", to_string(hashPassword("meowmeow"))}
     };
 
+// i didn't sanitize the user input so ya.
+// i didn't have that much time to deal with.
+
 // This adds a new bus to the system.
 // @input bus it takes bus[] as an input we have a struct which we put it in array then now we pass that array to
 //	this function.
@@ -157,6 +160,7 @@ bool addRoute(Route route[]) {
     cout << "Route Id: " << route[currentRouteId].routeId << endl;
     cout << "+========================================+" << endl;
     cout << " " << endl;
+    currentRouteId++;
 
     return true;
 }
@@ -1253,3 +1257,4 @@ if(!isLoggedIn) {
   	}
 }
 
+// run it wit this command g++ -Wall -std=c++20 main.cpp includes/Functions.cpp -o main && ./main
