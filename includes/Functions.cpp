@@ -23,7 +23,9 @@ bool isAllowed = false;
 // This is the hash function i got from googling and i don't know why i used it
 // because if someone get to the code they can see the password the hardcoded one 
 // but it is really important to hash our data's so this would be cool for our project.
-size_t hashPassword(const std::string& password);
+size_t hashPassword(const string& password) {
+	  return std::hash<string>{}(password);
+}
 
 // This is the 2D array i used to store admin accounts and non-admin accounts it would be
 // alot better if i used struct but we submitted 3 structs so i don't want to fuck it up so
@@ -460,7 +462,7 @@ bool getDriver(Driver driver[], unsigned short id, Route route[]) {
         cout << "Driver assigned Route distance is: " << route[routDR].distanceInKm << "KM" << endl;
         cout << "Assigned Bus ID for this route is: " << route[routDR].assignedBus.busId << endl;
         cout << "Assigned Bus seat capacity for this drivers: " << route[routDR].assignedBus.busSeatCapacity << endl;
-        cout << "+========================================================+"
+        cout << "+========================================================+" << endl;
         cout << " " << endl;
         }  
 
@@ -648,7 +650,7 @@ bool AssignDriver(Driver driver[], unsigned short dc, Route route[], unsigned sh
     	cout << " " << endl;
     	cout << "+==========================+" << endl;
         cout << "   driver already taken" << endl;
-        cout << "+==========================+" << enld;
+        cout << "+==========================+" << endl;
         cout << " " << endl;
         return false;
     }
@@ -658,7 +660,7 @@ bool AssignDriver(Driver driver[], unsigned short dc, Route route[], unsigned sh
     	cout << " " << endl;
     	cout << "+=============================+" << endl;   
         cout << "  Route already has a driver" << endl;
-        cout << "+=============================+" << enld;
+        cout << "+=============================+" << endl;
         cout << " " << endl;
         return false;
     }
@@ -686,23 +688,37 @@ bool AssignDriver(Driver driver[], unsigned short dc, Route route[], unsigned sh
 }
 
 
-// again this function looks complex but nahh it is not
+// again this function looks complex but nahh it is not let me explain
+// so what it takes as an input is like route[], route id, bus[], and driver id that is what we need like
+// route, bus and route then we can handle it because like it is matching by out own nothing is given we just
+// force it like loop it through then we get what we want if we don't we tell the truth right so let me show the steps.
+//	  what we did:- so we don't have bus id and driver id so what we gonna do is like try all id if they match like get
+//					one id and call the assignBus function and if it succeed we got the the bus right so we do the same
+//					for the driver and we make sure we got both true which mean both bus and driver assigned then we give the signal.
+//			
 bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
-    // lets find all the unassigned bus.
-    // letsfind all the un assingend driver.
-    // since the route is given it is eaiser.
-    unsigned short BusesId;
-    unsigned short DriversId;
+    unsigned short BusesId = 0;
+    unsigned short DriversId = 0;
+    // the return for bus assignment
     bool ok = false;
+    // the return for driver assignment
     bool ok1 = false;
 
     if(route[rc].isRouteDeleted) {
-        cout << "route is deleted" << endl;
+    	cout << " " << endl;
+    	cout << "+===========================+" << endl;
+        cout << "     route is deleted" << endl;
+        cout << "+===========================+" << endl;
+        cout << " " << endl;
         return false;
     }
 
     if (route[rc].assignedBus.busId != 0 && route[rc].assignedDriver.driverId != 0) {
-        cout << "Route already fully matched" << endl;
+    	cout << " " << endl;
+    	cout << "+===================================+" << endl;
+        cout << "    Route already fully matched" << endl;
+        cout << "+===================================+" << endl;
+        cout << " " << endl;
         return true;
     }
 
@@ -711,7 +727,7 @@ bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
             BusesId = i;
             ok = AssignBus(bus, BusesId, route, rc);
             if(ok){
-                cout << "bus matched" << endl;
+                cout << "Bus matched!!" << endl;
                 break;
             }
         }
@@ -723,7 +739,7 @@ bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
             DriversId = i;
             ok1 = AssignDriver(driver, DriversId, route, rc);
             if(ok1){
-                cout << "driver matched" << endl;
+                cout << "Driver matched!!" << endl;
                 break;
             }
         }
@@ -731,22 +747,30 @@ bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
 }
 
     if(ok && ok1) {
-        cout << "every thing is matched" << endl;
+    	cout << " " << endl;
+    	cout << "+============================+" << endl;
+        cout << "   every thing has matched" << endl;
+        cout << "+============================+" << endl;
+        cout << " " << endl;
         return true;
     } else {
-        cout << "couldn't match" << endl;
+    	cout << " " << endl;
+    	cout << "+=========================+" << endl;
+        cout << "      couldn't match :(" << endl;
+        cout << "+=========================+" << endl;
         return false;
     }
 }
 
+// this function does nothing but remove bus it just makes a bool false in the struct and that is it.
+// it just checks some shit and like make a bool true that is it.
 bool removeBus(Bus bus[], unsigned short id) {
-	if (id >= currentBusId) {                        // ← ADD
-        cout << "this bus doesn't exist" << endl;
-        return false;
-    }
-
-    if(!bus[id].busId) {
-        cout << "this bus doesn't exist" << endl;
+	if (id >= currentBusId || !bus[id].busId) {
+		cout << " " << endl;
+		cout << "+===========================+" << endl;
+        cout << "   This bus doesn't exist" << endl;
+        cout << "+============================+" << endl;
+        cout << " " << endl;
         return false;
     }
 
@@ -754,14 +778,23 @@ bool removeBus(Bus bus[], unsigned short id) {
     return true;
 }
 
+// this is the same also no need to explain.
 bool removeDriver(Driver driver[], unsigned short id) {
-     if (id >= currentDriverId) {                     // ← ADD
-        cout << "This driver doesn't exist" << endl;
+     if (id >= currentDriverId) {                
+     	cout << " " << endl;
+     	cout << "+=============================+" << endl;
+        cout << "  This driver doesn't exist" << endl;
+        cout << "+==============================+" << endl;
+        cout << " " << endl;
         return false;
     }
 
     if(!driver[id].driverId){
-        cout << "This bus doesn't exist" << endl;
+    	cout << " " << endl;
+    	cout << "+==========================+" << endl;
+        cout << "  This bus doesn't exist" << endl;
+        cout << "+===========================+" << endl;
+        cout << " " << endl;
         return false;
     }
 
@@ -769,14 +802,13 @@ bool removeDriver(Driver driver[], unsigned short id) {
     return true;
 }
 
+// this is the same as before it just remove route okay!!!
 bool removeRoute(Route route[], unsigned short id) {
-	if (id >= currentRouteId) {                      // ← ADD
-        cout << "This route doesn't exist" << endl;
-        return false;
-    }
-
-    if(!route[id].routeId) {
-        cout << "This route doesn't exist" << endl;
+	if (id >= currentRouteId || !route[id].routeId ) {                     
+        cout << " " << endl;
+        cout << "+==========================+" << endl;
+        cout << "  This route doesn't exist" << endl;
+        cout << "+===========================+" << endl;
         return false;
     }
 
@@ -788,34 +820,59 @@ bool removeRoute(Route route[], unsigned short id) {
         route[id].assignedDriver.isDriverDeleted = true;
     }
 
+    cout << " " << endl;
+    cout << "+================================+" << endl;
+    cout << "   Route removed successfully!" << endl;
+    cout << "+================================+" << endl;
+    cout << " " << endl;
+
     route[id].isRouteDeleted = true;
     return true;
 }
+/////////////////////////////////////////////////////
+///				HELPER FUNCTIONS                  ///	
+/////////////////////////////////////////////////////
 
+// This function was not on the original document but i added them because i can't help my self.
+// They are really important for the user experience so i need to add them.
+
+// this one i got it from google i searched it up like it just clear the terminal every time.
+// so like it is kinda cool.
 void clearScreen() {
     cout << "\033[H\033[2J" << flush;
-    // \033[H  → move cursor to home (top-left)
-    // \033[2J → clear the whole screen
 }
 
+// this is also like i got it from google like it is kinda important for the UI
 void pauseForEnter() {
     cout << "\nPress Enter to return to the menu...";
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');  // eat leftover '\n' from last cin >>
-    cin.get();                                            // now wait for the user
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');  
+    cin.get();                                            
 }
 
-size_t hashPassword(const string& password) {
-	  return std::hash<string>{}(password);
-}
-
+// this is the authentication i wrote like so simple and stupid like very easy and simple 
+// so simple like i kinda wanted to write it so i did it.
+// let me explain it.
+// there are two roles which is admin which have full access and user which have only view only access so that is how we do it.
 bool authentication(string username, string password) {
-
-	isViewOnly = false;      // ← add these 3 lines
+	// this are variables we use to track and make this shi work.
+	isViewOnly = false;      
     isAdmin    = false;
     isAllowed  = false;
 
-    if (username.empty() || password.empty()) return false;
+    if (username.empty() || password.empty()) {
+    	cout << " " << endl;
+    	cout << "+=========================+" << endl;
+    	cout << "  cant submit empty info" << endl;
+    	cout << "+=========================+" << endl;
+    	cout << " " << endl;
+    	return false;
+    }
 
+   	// so like this is how the authetication checks we have an 2D array first i take the imputed username
+   	// and check it in the view only user 2D array then if we find a match we have the user name and it is 
+   	// in view only so i look in it. so how i check is like 5 means the maximum number of view only accounts allowed
+   	// so we check it that much and the viewOnly[i][0] is like the i is like the row and we loop changes the row and 
+   	// i check for column 0 which column 0 holds is like user name so like i can match it. yay!!!
     // checking user name in view only
     for(int i = 0; i < 5; i++){
         if(viewOnly[i][0] == username){
@@ -825,6 +882,8 @@ bool authentication(string username, string password) {
     }
 
     // checking username in admin
+    // this is the same as the one before like what we just change the array name to where admin credential stored
+    // ya nothing new.
     for(int i = 0; i < 3; i++) {
         if(admin[i][0] == username){
             isAdmin = true;
@@ -832,12 +891,23 @@ bool authentication(string username, string password) {
         }
     }
 
-    // returning;
+    // this is like if both like the admin or view only the reason i did and is like we don't know which one 
+    // would fail so like lets check like if one fail and one fail it is still valid it might work so both got
+    // to fail to end it right here.
     if(!isViewOnly && !isAdmin) {
-        cout << "something went wrong from your side" << endl;
+    	cout << " " << endl;
+        cout << "Your password or username are incorrect " << endl;
+        cout << " " << endl;
         return false;
     }
 
+    // this is where password matching starts if we are here this means the user name exists right
+    // so like as i said before look for in both first we loop in the viewOnly 2D array after that
+    // if it match we got the answer if not we gonna go to the admin if still we didn't find it in
+    // we goona do is like call it fake.
+    // so the one thing important here is like we store the password hashed and then when we check like
+    // we hash it and change it to string then they are on the same state okay that is cool right i found 
+    // the to_string and hashPassword function on google well i learned some thing i never knew.
     if(isViewOnly){
         for(int i = 0; i < 5; i++){
             if(viewOnly[i][1] == to_string(hashPassword(password))){
@@ -853,36 +923,47 @@ bool authentication(string username, string password) {
             }
         }
     } else {
-        cout << "you are not allowed here" << endl;
+    	// the reason that i didn't tell which one was wrong is like it is like giving a hint so like never tell.
+        cout << "your username or password are incorrect" << endl;
         return false;
     }
 
     return isAllowed;
 }
 
+// this function i don't even know why i added it i hope the teacher forgives me.
+// i just have to add it mtsm.
+// it just adds user nothing new it just assigning to 2D array nothing new so easy i can't talk more i am so tired.
 bool addUser() {
     unsigned short userIn;
     string newUserName;
     string newUserPassword;
-    cout << "What do u want to add" << endl;
+    cout << " " << endl;
+    cout << "+===============================+" << endl;
+    cout << "What do u want to add:" << endl;
     cout << "1. Admin user" << endl;
     cout << "2. view only user" << endl;
+    cout << "+================================+" << endl;
     cin >> userIn;
 
     if(userIn == 1) {
         if(currentAdminRow > 3) {
-            cout << "sorry the admin user list is full" << endl;
+            cout << "Sorry the admin user list is full" << endl;
             return false;
         }
         cout << "Please input the new admin user name: ";
                 cin >> newUserName;
-        cout << "please input new admin password: ";
+        cout << "Please input new admin password: ";
             cin >> newUserPassword;
 
         admin[currentAdminRow][0] = newUserName;
         admin[currentAdminRow][1] = to_string(hashPassword(newUserPassword));
 
+        cout << " " << endl;
+        cout << "+===================================+" << endl;
         cout << "new admin user added" << endl;
+        cout << "+===================================+" << endl;
+        cout << " " << endl;
         currentAdminRow++;
         return true;
     } else if (userIn == 2){
@@ -892,28 +973,33 @@ bool addUser() {
         }
         cout << "Please input the new user name: ";
                 cin >> newUserName;
-        cout << "please input new password: ";
+        cout << "Please input new password: ";
             cin >> newUserPassword;
 
         viewOnly[currentUserRow][0] = newUserName;
         viewOnly[currentUserRow][1] = to_string(hashPassword(newUserPassword));
 
-        cout << "new user added" << endl;
+        cout << " " << endl;
+        cout << "+===================================+" << endl;
+        cout << "new admin user added" << endl;
+        cout << "+===================================+" << endl;
+        cout << " " << endl;
         currentUserRow++;
         return true;
     } else {
-        cout << "please input something real" << endl;
+        cout << "please input something real don't waste your time" << endl;
         return false;
     }
     return false;
 }
 
 
-
+// this is the whole application nothing else it just so simple no more words.
 void runApplication() {
-    Bus buses[MAX_BUSES] = {}; // to make it have zero value;
-    Driver drivers[MAX_DRIVERS] = {}; // same here
+    Bus buses[MAX_BUSES] = {}; 
+    Driver drivers[MAX_DRIVERS] = {};
     Route routes[MAX_ROUTES] = {};
+
     unsigned short x;
     unsigned short inputedBusId;
     unsigned short inputedRouteId;
@@ -953,7 +1039,7 @@ cout << banner;
 
 
 if(!isLoggedIn) {
-        cout << "Welcome to bus managment syste please inpute your username and password." << endl;
+        cout << "Welcome to bus management system please input your username and password." << endl;
         cout << "username: ";
         getline(cin, username);
         cout << "password: ";
@@ -961,12 +1047,12 @@ if(!isLoggedIn) {
 
         isOk= authentication(username, password);
         if(!isOk) {
-    		cout << "You are not allowed, try again" << endl;
+    		cout << "try again" << endl;
     		bruteForceCount++;
     		if(bruteForceCount >= 3) break;
 
     		cout << "\nPress Enter to try again...";
-    		cin.get();          // ← single press
+    		cin.get();          
     	continue;
 		}
 
@@ -976,7 +1062,7 @@ if(!isLoggedIn) {
 
     if(isOk && isViewOnly) {
         clearScreen();
-    cout << "Hello! you are view only admin :(" << endl;
+    cout << "Hello! you are in view only account :(" << endl;
     cout << "what do u want to do: " << endl;
     cout << "1. get all buses" << endl;
     cout << "2. get all drivers" << endl;
@@ -987,14 +1073,8 @@ if(!isLoggedIn) {
     cout << "7. get driver" << endl;
     cout << "8. get route" << endl;
     cout << "9. log out" << endl;
-    cout << "0. To exit" << endl;
     cout << "Please Input what you want to do: ";
     cin >> x;
-
-    if(x == 0) {
-        cout << "Thank you, bye!" << endl;
-        break;
-    }
 
     clearScreen();
 
@@ -1031,7 +1111,7 @@ if(!isLoggedIn) {
             getRoute(routes, inputedRouteId); 
             break;
         case 9:
-        	cout << "loging out..." << endl;
+        	cout << "logging out..." << endl;
             isLoggedIn = false;
             isOk       = false;
             isViewOnly = false;
@@ -1170,7 +1250,6 @@ if(!isLoggedIn) {
         }
         pauseForEnter();
     }
-
-}
+  	}
 }
 
