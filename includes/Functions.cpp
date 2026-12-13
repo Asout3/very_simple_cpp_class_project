@@ -1,0 +1,1090 @@
+#include <iostream>
+#include <limits>
+#include "Functions.h"
+
+using namespace std;
+
+// This is the maximum amount of buses, drivers, and routes allowed in the system.
+const unsigned short MAX_BUSES = 10000;
+const unsigned short MAX_DRIVERS = 10000;
+const unsigned short MAX_ROUTES = 10000;
+
+// variables which helps the program well...
+unsigned short currentBusId = 0;
+unsigned short currentDriverId = 0;
+unsigned short currentRouteId = 0;
+unsigned short currentAdminRow = 1;
+unsigned short currentUserRow = 1;
+
+bool isViewOnly = false;
+bool isAdmin = false;
+bool isAllowed = false;
+
+// This is the hash function i got from googling and i don't know why i used it
+// because if someone get to the code they can see the password the hardcoded one 
+// but it is really important to hash our data's so this would be cool for our project.
+size_t hashPassword(const std::string& password);
+
+// This is the 2D array i used to store admin accounts and non-admin accounts it would be
+// alot better if i used struct but we submitted 3 structs so i don't want to fuck it up so
+// this is the best option we got and it works.
+// how it works is only 3 account is allowed for admin user and 5 account for non-admin user
+// so as you can see there is 3 and 5 row in two different arrays and the first column is where we
+// store username and the other one is where we store password.
+// we stored it using hashPassword function which i talked about earlier and i wraped it with to_string
+// i don't know i got it from google it returns error so i got to check it so wrapping it with to_string
+// would solve the error since the datatype is string it would store out hash as a string.
+string admin[3][2] ={
+        {"admin", to_string(hashPassword("1234"))}
+    };
+string viewOnly[5][2] = {
+        {"user", to_string(hashPassword("meowmeow"))}
+    };
+
+// This adds a new bus to the system.
+// @input bus it takes bus[] as an input we have a struct which we put it in array then now we pass that array to
+//	this function.
+// It just does nothing but add bus it asks some question like bus seat capacity and we check how much a the admin 
+//	putted because there is no kind of bus with more that 80 seat unless it is a flying bus.
+// it just does its shit and returns true if it succeed or false if it is not.
+bool addBus(Bus bus[]) {
+    cin.ignore(); // This lines helps with the inputs issues it helps better user experience.   
+    cout << "please enter bus seat capacity: ";
+    cin >> bus[currentBusId].busSeatCapacity;
+
+    //check if the bus seats are unrealistic
+    if(bus[currentBusId].busSeatCapacity > 80 || bus[currentBusId].busSeatCapacity < 12) {
+        cout << "Check the bus seat capacity take a look at it again." << endl;
+        return false;
+    }
+
+    // checks if the bus already existed or not.
+    if(bus[currentBusId].busId != 0) {
+        cout << "Bus already exist." << endl;
+        return false;
+    }
+
+    // updates bus availability and the bus Id.
+    bus[currentBusId].isAvailable = true;
+    bus[currentBusId].busId = currentBusId;
+
+    cout << " " << endl;
+    cout << "+=====Bus saved successful=====+" << endl;
+    cout << "Bus Id: " << bus[currentBusId].busId << endl;
+    cout << "Bus seat capacity: " << bus[currentBusId].busSeatCapacity << endl;
+    cout << "Bus Availability: ";
+    if(bus[currentBusId].isAvailable) cout << "True" << endl;
+    else cout << "False" << endl;
+    cout << "+==============================+" << endl;
+
+    // update the currentBusId we used for counter, important here.
+    currentBusId++;
+    return true;
+}
+
+// This function is also similar as the previous one this one just do it for driver it just driver to the system.
+// @Input it takes driver array as an input which i explained earlier in the addBus function so take a look at it.
+bool addDriver(Driver driver[]) {
+    cin.ignore();    
+    cout << "Please enter the driver full name: ";
+    getline(cin,driver[currentDriverId].driverFullName);
+    cout << "please enter the driver favorable distance: ";
+    cin >> driver[currentDriverId].driverFavorableDistance;
+
+    // check if the driver favorable distance is ok because he can't go more than 800km and less than 20km that one is 
+    // too big the other one is too little to allow.
+    if(driver[currentDriverId].driverFavorableDistance > 800 || driver[currentDriverId].driverFavorableDistance < 20){
+        cout << "There is a problem in the favorable distance it is either to large or too small" << endl;
+        return false;
+    }
+
+    // check if the driver already exist.
+    if(driver[currentDriverId].driverId != 0) {
+        cout << "driver already exist" << endl;
+        return false;
+    }
+
+    // updating state variable id and availability.
+    driver[currentDriverId].driverId = currentDriverId;
+    driver[currentDriverId].isAvailable = true;
+
+    cout << " " << endl;
+    cout << "+=====Driver saved successful=====+" << endl;
+    cout << "Driver full name: " << driver[currentDriverId].driverFullName << endl;
+    cout << "Driver favorable distance: " << driver[currentDriverId].driverFavorableDistance << "KM" << endl;
+    cout << "Driver ID: " << driver[currentDriverId].driverId << endl;
+    cout << "Driver Availability: ";
+    if(driver[currentDriverId].isAvailable) cout << "True" << endl;
+    else cout << "False" << endl;
+    cout << "+==================================+" << endl;
+    cout << " " << endl;
+
+    // update or increment the id this is we i just write about before in add bus this one is just for driver.
+    currentDriverId++;
+    return true;
+}
+
+
+// this is the same as the two previous but this one adds route.
+// it takes route[] as an input.
+bool addRoute(Route route[]) {
+    cin.ignore(); 
+    cout << "please Input route starting point: ";
+    getline(cin, route[currentRouteId].busStartingPoint);
+    cout << "Please Input route stooping point: ";
+    getline(cin, route[currentRouteId].busDestinationPoint);
+    cout << "please Input the route distance: ";
+    cin >> route[currentRouteId].distanceInKm;
+    route[currentRouteId].routeId = currentRouteId; 
+
+    // check if the route already exists.
+    // the trick to check if it exist or not is like
+    // check if the route have a bus so like most of the route have bus if not the needed one
+    // so ya.
+    if(route[currentRouteId].assignedBus.busId != 0) {
+        cout << "route is already exist" << endl;
+        return false;
+    }
+    
+    cout << " " << endl;
+    cout << "+=========Route saved successful=========+" << endl;
+    cout << "Notice :- Bus and driver not assigned please assign it." << endl;
+    cout << "From: " << route[currentRouteId].busStartingPoint << endl;
+    cout << "to: " << route[currentRouteId].busDestinationPoint << endl;
+    cout << "Distance: " << route[currentRouteId].distanceInKm << "KM" << endl;
+    cout << "Route Id: " << route[currentRouteId].routeId << endl;
+    cout << "+========================================+" << endl;
+    cout << " " << endl;
+
+    return true;
+}
+
+// This one is getter function it gets all the buses out there list them out it just like retrieve and list them out
+// nothing new.
+// @input takes bus[] as input by now u must be families with struct arrays as an input.
+// so this function doesn't accept other than bus array as i said so like to get all the uses it uses the currentBusId
+// state variable so using that saves us time and memory instead of just looping it through 10k times so it loops through
+// and gets every thing that exist it even list the deleted ones. i am so fucking sick of dis shit.
+void getAllBuses(Bus bus[]) {
+	unsigned short busCount = 0;
+    for(int i = 0; i < currentBusId; i++) {
+        if(bus[i].isBusDeleted){
+        	cout << " " << endl;
+        	cout << "+==================================+" << endl;
+            cout << "		Showing Deleted bus id: " << i << endl;
+            cout << "+==================================+" << endl;
+            cout << " " << endl;
+            continue;
+        }
+        cout << " " << endl;
+        cout << "+==========bus Id " << i << "=========+" << endl;
+        cout << "Bus Id: " << bus[i].busId << endl;
+        cout << "Bus seat capacity: " << bus[i].busSeatCapacity << endl;
+        cout << "Bus Availability: ";
+        if(bus[i].isAvailable) cout << "True" << endl;
+        else cout << "False" << endl;
+        cout << "+===================================+" << endl;
+        cout << " " << endl;
+        busCount++;
+    }
+
+    if(busCount == 0){
+    	cout << " " << endl;
+    	cout << "+==================================+" << endl;
+    	cout << "     There is no saved bus" << endl;
+    	cout << "+==================================+" << endl;
+    	cout << " " << endl;
+    }        
+}
+
+// This one is also getter and it gets all the drivers and shit nothing else
+// it gets them all and guess what it takes as an input your right...
+void getAllDrivers(Driver driver[]) {
+	unsigned short driverCount = 0;
+    for(int i = 0; i < currentDriverId; i++){
+        if(driver[i].isDriverDeleted) {
+        	cout << " " << endl;
+        	cout << "+==================================+" << endl;
+            cout << "	  Showing deleted driver id " << i << endl;
+            cout << "+==================================+" << endl;
+            cout << " " << endl;
+            continue;
+        }
+        cout << " " << endl;
+        cout << "+========driver Id " << i << "=========+" << endl;
+        cout << "Driver full name: " << driver[i].driverFullName << endl;
+        cout << "Driver Id: " << driver[i].driverId << endl;
+        cout << "Driver favorable distance: " << driver[i].driverFavorableDistance << endl;
+        cout << "Driver Availability: ";
+        if(driver[i].isAvailable) cout << "True" << endl;
+        else cout << "False" << endl;
+        cout << "+======================================+" << endl;
+        cout << " " << endl;
+        driverCount++;
+    }
+
+    if(driverCount == 0){
+    	cout << " " << endl;
+    	cout << "+==================================+" << endl;
+    	cout << "     There is no saved driver" << endl;
+    	cout << "+==================================+" << endl;
+    	cout << " " << endl;
+    }
+}
+
+// This function gets all the routes as the function before this does. so nothing new.
+void getAllRoutes(Route route[]) {
+	unsigned short routeCount = 0;
+    for(int i = 0; i < currentRouteId; i++) {
+        if(route[i].isRouteDeleted) {
+        	cout << " " << endl;
+        	cout << "+==================================+" << endl;
+            cout << "       showing deleted route " << i << endl;
+            cout << "+==================================+" << endl;
+            cout << " " << endl;
+            continue;
+        }
+
+        cout << " " << endl;
+        cout << "+========== route Id " << route[i].routeId << "=======+" << endl;
+        cout << "From: " << route[i].busStartingPoint << endl;
+        cout << "to: " << route[i].busDestinationPoint << endl;
+        cout << "Distance: " << route[i].distanceInKm << endl;
+        cout << "assigned bus Driver name: " << route[i].assignedDriver.driverFullName << endl;
+        cout << "assigned Driver id: " << route[i].assignedDriver.driverId << endl;
+        cout << "assigned Bus id: " << route[i].assignedBus.busId << endl;
+        cout << "+==================================================+" << endl;
+        cout << " " << endl;
+        routeCount++;
+    }
+
+	if(routeCount == 0){
+    	cout << " " << endl;
+    	cout << "+==================================+" << endl;
+    	cout << "     There is no saved route" << endl;
+    	cout << "+==================================+" << endl;
+    	cout << " " << endl;
+    }    
+}
+
+
+// This function get all available buses and i don't even know why i added this to the original doc which i gave to the teacher
+// like it gets all buses which is not assigned to any route so it will list them out.
+// @Input it takes bus[] as an input
+// it just loops through them and like if the returns true when we check for its availability we list it out other wise 
+// we will not print it that is what it does nothing else i talked about the use of currentBusId before
+// i talked about it in getAllBuses function so it is really helpful.
+void getAvailableBuses(Bus bus[]) {
+	unsigned short busCount = 0;
+    for(int i = 0; i < currentBusId; i++){
+        if(bus[i].isAvailable) {
+            if(bus[i].isBusDeleted) {
+            	cout << " " << endl;
+            	cout << "+==================================+" << endl;
+                cout << "  Showing deleted bus id: " << i << endl;
+                cout << "+==================================+" << endl;
+                cout << " " << endl;
+                continue;
+            }
+            cout << " " << endl;
+            cout << "+========bus Id " << i << "==========" << endl;
+            cout << "Bus Id: " << bus[i].busId << endl;
+            cout << "Bus seat capacity: " << bus[i].busSeatCapacity << endl;
+            cout << "Bus Availability: ";
+            if(bus[i].isAvailable) cout << "True" << endl;
+            else cout << "False" << endl;
+            cout << "=======================================" << endl;
+            cout << " " << endl;
+            busCount++;
+        }
+    }
+        if(busCount == 0){
+    		cout << " " << endl;
+    		cout << "+==================================+" << endl;
+    		cout << "     There is no available bus" << endl;
+    		cout << "+==================================+" << endl;
+    		cout << " " << endl;
+    	}  
+}
+
+// my tear just dropped when i know i haven't reached the 75% of this stupid codebase.
+// this is the the same idea as before which i did for getting available buses so ya.
+// @Input takes driver[] as an input.
+void getAvailableDrivers(Driver driver[]) {
+	unsigned short driverCount = 0;
+    for(int i = 0; i < currentDriverId; i++) {
+        if(driver[i].isDriverDeleted) {
+        	cout << " " << endl;
+        	cout << "+==================================+" << endl;
+            cout << "		Showing deleted driver: " << i << endl;
+            cout << "+==================================+" << endl;
+            continue;
+            cout << " " << endl;
+        }
+
+        cout << " " << endl;
+        cout << "============driver Id " << i << "===========" << endl;
+        cout << "Driver full name: " << driver[i].driverFullName << endl;
+        cout << "Driver Id: " << driver[i].driverId << endl;
+        cout << "Driver favorable distance: " << driver[i].driverFavorableDistance << endl;
+        cout << "Driver Availability: ";
+        if(driver[i].isAvailable) cout << "True" << endl;
+        else cout << "False" << endl;
+        cout << "=============================================" << endl;
+        cout << " " << endl;
+        driverCount++;
+    }
+
+    if(driverCount == 0){
+    	cout << " " << endl;
+    	cout << "+==================================+" << endl;
+    	cout << "     There is no available driver" << endl;
+    	cout << "+==================================+" << endl;
+    	cout << " " << endl;
+    }  
+}
+
+// This function gets us bus we want it is getter function so it just show us what we want.
+// it takes as an input the bus[], and the bus id, and the route. i used the bus index as an id so what!!!
+// it just works fine. there are some shit to look at i will explain.
+bool getBus(Bus bus[], unsigned short id, Route route[]) {
+	// this rout is miss spelled route and i will not fix it cuz i am too lazy but it is just local variable
+	// to track route and id like we assign it the route assigned to this bus. like which route is assigned to this bus.
+    unsigned short rout = 0;
+    // bRoute is like bool route which is does this bus have assigned to any route we are just trying to know that ok.
+    bool bRout = false;
+
+    // check if there is problem with the ids.
+    if (id >= currentBusId || bus[id].busId != id) {  
+    	cout << " " << endl;
+    	cout << "+=========================+" << endl;
+        cout << "    bus Id doesn't exist" << endl;
+        cout << "+=========================+" << endl;
+        return false;
+    }
+
+    // is the bus deleted i talked to the teacher if we can add some variable and i added a function which delete routes
+    // and i can't undo it now so i have to deal with it so this is how i deal with it.
+    if(bus[id].isBusDeleted) {
+    	cout << " " << endl;
+    	cout << "+=================================+" << endl;
+        cout << "   can not show deleted bus" << endl;
+        cout << "+=================================+" << endl;
+        cout << " " << endl;
+        return false;
+    }
+
+    	cout << "=============bus Id " << bus[id].busId << "============" << endl;
+    	cout << "Bus Id: " << bus[id].busId << endl;
+    	cout << "Bus seat capacity: " << bus[id].busSeatCapacity << endl;
+    	cout << "Bus Availability: ";
+        	if(bus[id].isAvailable){
+            	cout << "True" << endl;
+        	} else { 
+            	cout << "False" << endl; 
+            	// This is me checking if this current bus is assigned to any route.
+            	// i have talked about the currentRouteId like it is the max it save us from looping from 10k times.
+            	// the check if route[i] has any assigned bus with identical id of ours. if it is true
+            	// we got our bus then save it to rout and make bRout true for other work.
+            	for(int i = 0; i < currentRouteId; i++) {
+                	if(route[i].assignedBus.busId == bus[id].busId){
+                    	rout = i;
+                    	bRout = true;
+                    	break;
+                	}
+            	}
+        	}
+        // at this point this now we see the use or bRout right like we check if bRout true or false if it is true
+        // it means this bus is assigned to route if not it is not it is not assigned.
+        // we got the route id before and save it to rout so we can work with it. 
+        if(bRout) {
+        cout << " " << endl;
+        cout << "Route Id: " << route[rout].routeId << endl;
+        cout << "Bus is goes from: " << route[rout].busStartingPoint << endl;
+        cout << "Bus is goes to: " << route[rout].busDestinationPoint << endl;
+        cout << "Route distance is: " << route[rout].distanceInKm << "KM" << endl;
+        cout << "Assigned driver for this route is: " << route[rout].assignedDriver.driverFullName << endl;
+        cout << "Assigned driver ID: " << route[rout].assignedDriver.driverId << endl;
+        cout << " " << endl;
+        cout << "+===================================================+" << endl;
+        }
+        return true;
+}
+
+
+bool getDriver(Driver driver[], unsigned short id, Route route[]) {
+    unsigned short routDR = 0;
+    bool bRoutDr = false;
+
+    if(driver[id].isDriverDeleted) {
+        cout << "can not show deleted driver" << endl;
+        return false;
+    }
+
+      if (id >= currentDriverId) {                     
+        cout << "driver Id doesn't exist" << endl;
+        return false;
+    }
+
+    if(driver[id].driverId != id) {
+        cout << "driver Id doesn't exist" << endl;
+        return false;
+    }
+
+        cout << "--- driver Id " << id << "---" << endl;
+        cout << "Driver full name: " << driver[id].driverFullName << endl;
+        cout << "Driver Id: " << driver[id].driverId << endl;
+        cout << "Driver favorable distance: " << driver[id].driverFavorableDistance << endl;
+        cout << "driver Availability: ";
+        if(driver[id].isAvailable){
+            cout << "True" << endl;
+        } else { 
+            cout << "False" << endl; 
+             for(int i = 0; i < currentRouteId; i++) {
+                if(route[i].assignedDriver.driverId == driver[id].driverId){
+                    routDR = i;
+                    bRoutDr = true;
+                    break;
+                }
+            }
+        }
+        if(bRoutDr) {
+        cout << "Route Id: " << route[routDR].routeId << endl; 
+        cout << "Driver drives from: " << route[routDR].busStartingPoint << endl;
+        cout << "Driver drives to: " << route[routDR].busDestinationPoint << endl;
+        cout << "Driver assigned Route distance is: " << route[routDR].distanceInKm << "KM" << endl;
+        cout << "Assigned Bus ID for this route is: " << route[routDR].assignedBus.busId << endl;
+        cout << "Assigned Bus seat capacity for this drivers: " << route[routDR].assignedBus.busSeatCapacity << endl;
+        }
+
+        cout << " " << endl;
+        cout << " " << endl;
+
+        return true;
+}
+
+bool getRoute(Route route[], unsigned short id) {
+	 	if (id >= currentRouteId) {                  // ← ADD
+            cout << "route id doesn't exist" << endl;
+            return false;
+        }
+        if(route[id].routeId != id){
+            cout << "route id doesn't exist" << endl;
+            return false;
+        }
+
+        if(route[id].isRouteDeleted) {
+            cout << "can not show deleted route" << endl;
+            return false;
+        }
+        cout << "--- route Id " << route[id].routeId << "---" << endl;
+        cout << "From: " << route[id].busStartingPoint << endl;
+        cout << "to: " << route[id].busDestinationPoint << endl;
+        cout << "Distance: " << route[id].distanceInKm << endl;
+        if(route[id].assignedBus.isAvailable){
+            cout << "assigned bus Id: " << route[id].assignedBus.busId << endl;
+            cout << "assigned bus seat capacity: " << route[id].assignedBus.busSeatCapacity << endl;
+            cout << "is the bus Available: False" << endl;
+        } else {
+            cout << "Bus is not assigned to this route" << endl;
+        }
+
+        if(route[id].assignedDriver.isAvailable) {
+            cout << "assigned Driver full name: " << route[id].assignedDriver.driverFullName << endl;
+            cout << "assigned Driver id: " << route[id].assignedDriver.driverId << endl;
+            cout << "is the driver Available: false" << endl;
+        } else {
+            cout << "Driver is not assigned to this route" << endl;
+        }
+        cout << "---------" << endl;
+        cout << " " << endl;
+        cout << " " << endl;
+        return true;
+}
+
+
+
+
+
+
+bool AssignBus(Bus bus[], unsigned short bc, Route route[], unsigned short routeId) {
+    unsigned short busSeatCapacity = bus[bc].busSeatCapacity;
+    float routeLength = route[routeId].distanceInKm;
+
+    if(bus[bc].isBusDeleted || route[routeId].isRouteDeleted) {
+        cout << "bus or route deleted" << endl;
+        return false;
+    }
+
+    if(!bus[bc].isAvailable) {
+        cout << "bus is already taken" << endl;
+        return false;
+    }
+
+    if (route[routeId].assignedBus.busId != 0) {
+        cout << "Route already has a bus" << endl;
+        return false;
+    }
+    
+    if (routeLength <= 800 && routeLength > 180 && busSeatCapacity <= 80 && busSeatCapacity > 50) {
+        route[routeId].assignedBus.busId = bus[bc].busId;
+        route[routeId].assignedBus.busSeatCapacity = bus[bc].busSeatCapacity;
+        route[routeId].assignedBus.isAvailable = false;
+        bus[bc].isAvailable = false;
+
+        cout << "bus assigned with seat capacity of 80" << endl;
+        return true;
+    } else if(routeLength >= 120 && routeLength <= 180 && busSeatCapacity <= 50 && busSeatCapacity > 30) {
+        route[routeId].assignedBus.busId = bus[bc].busId;
+        route[routeId].assignedBus.busSeatCapacity = bus[bc].busSeatCapacity;
+        route[routeId].assignedBus.isAvailable = false;
+        bus[bc].isAvailable = false;
+
+
+        cout << "bus assigned with seat capacity of 50" << endl;
+        return true;
+    } else if(routeLength >= 80 && routeLength < 120 && busSeatCapacity <= 30 && busSeatCapacity > 12) {
+        route[routeId].assignedBus.busId = bus[bc].busId;
+        route[routeId].assignedBus.busSeatCapacity = bus[bc].busSeatCapacity;
+        route[routeId].assignedBus.isAvailable = false;
+        bus[bc].isAvailable = false;
+
+        cout << "bus assigned with seat capacity of 30" << endl;
+        return true;
+    } else if(routeLength < 80 && routeLength > 0 && busSeatCapacity == 12) {
+        route[routeId].assignedBus.busId = bus[bc].busId;
+        route[routeId].assignedBus.busSeatCapacity = bus[bc].busSeatCapacity;
+        route[routeId].assignedBus.isAvailable = false;
+        bus[bc].isAvailable = false;
+
+        cout << "bus assigned with seat capacity of 12" << endl;
+        return true;
+    } else {
+        cout << "Bus not assigned check the bus seat capacity and route length" << endl;
+        return false;
+    }
+}
+
+bool AssignDriver(Driver driver[], unsigned short dc, Route route[], unsigned short rc) {
+    float driverFavorableDistance = driver[dc].driverFavorableDistance;
+    float routeLength = route[rc].distanceInKm;
+    float result = routeLength - driverFavorableDistance;
+
+    if(driver[dc].isDriverDeleted || route[rc].isRouteDeleted){
+        cout << "driver or route deleted so get out" << endl;
+        return false;
+    }
+
+    if(!driver[dc].isAvailable) {
+        cout << "driver already taken" << endl;
+        return false;
+    }
+
+
+    if (route[rc].assignedDriver.driverId != 0) {     // ← ADD these 4 lines
+        cout << "Route already has a driver" << endl;
+        return false;
+    }
+
+    if(result >= -5 && result <= 5) {
+        route[rc].assignedDriver.driverFullName = driver[dc].driverFullName;
+        route[rc].assignedDriver.driverId = driver[dc].driverId;
+        route[rc].assignedDriver.driverFavorableDistance = driver[dc].driverFavorableDistance;
+        route[rc].assignedDriver.isAvailable = false;
+        driver[dc].isAvailable = false;
+
+        cout << "Driver is assigned" << endl;
+        return true;
+    } else {
+        cout << "Driver is not assigned" << endl;
+        return false;
+    }
+}
+
+bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
+    // lets find all the unassigned bus.
+    // letsfind all the un assingend driver.
+    // since the route is given it is eaiser.
+    unsigned short BusesId;
+    unsigned short DriversId;
+    bool ok = false;
+    bool ok1 = false;
+
+    if(route[rc].isRouteDeleted) {
+        cout << "route is deleted" << endl;
+        return false;
+    }
+
+    if (route[rc].assignedBus.busId != 0 && route[rc].assignedDriver.driverId != 0) {
+        cout << "Route already fully matched" << endl;
+        return true;
+    }
+
+    for(int i = 0; i < 10000; i++){
+        if(bus[i].isAvailable) {
+            BusesId = i;
+            ok = AssignBus(bus, BusesId, route, rc);
+            if(ok){
+                cout << "bus matched" << endl;
+                break;
+            }
+        }
+    }
+
+    if(ok) {
+    for(int i = 0; i < 10000; i++){
+        if(driver[i].isAvailable) {
+            DriversId = i;
+            ok1 = AssignDriver(driver, DriversId, route, rc);
+            if(ok1){
+                cout << "driver matched" << endl;
+                break;
+            }
+        }
+    }
+}
+
+    if(ok && ok1) {
+        cout << "every thing is matched" << endl;
+        return true;
+    } else {
+        cout << "couldn't match" << endl;
+        return false;
+    }
+}
+
+bool removeBus(Bus bus[], unsigned short id) {
+	if (id >= currentBusId) {                        // ← ADD
+        cout << "this bus doesn't exist" << endl;
+        return false;
+    }
+
+    if(!bus[id].busId) {
+        cout << "this bus doesn't exist" << endl;
+        return false;
+    }
+
+    bus[id].isBusDeleted = true;
+    return true;
+}
+
+bool removeDriver(Driver driver[], unsigned short id) {
+     if (id >= currentDriverId) {                     // ← ADD
+        cout << "This driver doesn't exist" << endl;
+        return false;
+    }
+
+    if(!driver[id].driverId){
+        cout << "This bus doesn't exist" << endl;
+        return false;
+    }
+
+    driver[id].isDriverDeleted = true;
+    return true;
+}
+
+bool removeRoute(Route route[], unsigned short id) {
+	if (id >= currentRouteId) {                      // ← ADD
+        cout << "This route doesn't exist" << endl;
+        return false;
+    }
+
+    if(!route[id].routeId) {
+        cout << "This route doesn't exist" << endl;
+        return false;
+    }
+
+    if(route[id].assignedBus.isAvailable){
+        route[id].assignedBus.isBusDeleted = true;
+    }
+
+    if(route[id].assignedDriver.isAvailable) {
+        route[id].assignedDriver.isDriverDeleted = true;
+    }
+
+    route[id].isRouteDeleted = true;
+    return true;
+}
+
+void clearScreen() {
+    cout << "\033[H\033[2J" << flush;
+    // \033[H  → move cursor to home (top-left)
+    // \033[2J → clear the whole screen
+}
+
+void pauseForEnter() {
+    cout << "\nPress Enter to return to the menu...";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');  // eat leftover '\n' from last cin >>
+    cin.get();                                            // now wait for the user
+}
+
+size_t hashPassword(const string& password) {
+	  return std::hash<string>{}(password);
+}
+
+bool authentication(string username, string password) {
+
+	isViewOnly = false;      // ← add these 3 lines
+    isAdmin    = false;
+    isAllowed  = false;
+
+    if (username.empty() || password.empty()) return false;
+
+    // checking user name in view only
+    for(int i = 0; i < 5; i++){
+        if(viewOnly[i][0] == username){
+            isViewOnly = true;
+            break;
+        }
+    }
+
+    // checking username in admin
+    for(int i = 0; i < 3; i++) {
+        if(admin[i][0] == username){
+            isAdmin = true;
+            break;
+        }
+    }
+
+    // returning;
+    if(!isViewOnly && !isAdmin) {
+        cout << "something went wrong from your side" << endl;
+        return false;
+    }
+
+    if(isViewOnly){
+        for(int i = 0; i < 5; i++){
+            if(viewOnly[i][1] == to_string(hashPassword(password))){
+                isAllowed = true;
+                break;
+            }
+        }
+    } else if(isAdmin) {
+        for(int i = 0; i < 3; i++) {
+            if(admin[i][1] == to_string(hashPassword(password))){
+                isAllowed = true;
+                break;
+            }
+        }
+    } else {
+        cout << "you are not allowed here" << endl;
+        return false;
+    }
+
+    return isAllowed;
+}
+
+bool addUser() {
+    unsigned short userIn;
+    string newUserName;
+    string newUserPassword;
+    cout << "What do u want to add" << endl;
+    cout << "1. Admin user" << endl;
+    cout << "2. view only user" << endl;
+    cin >> userIn;
+
+    if(userIn == 1) {
+        if(currentAdminRow > 3) {
+            cout << "sorry the admin user list is full" << endl;
+            return false;
+        }
+        cout << "Please input the new admin user name: ";
+                cin >> newUserName;
+        cout << "please input new admin password: ";
+            cin >> newUserPassword;
+
+        admin[currentAdminRow][0] = newUserName;
+        admin[currentAdminRow][1] = to_string(hashPassword(newUserPassword));
+
+        cout << "new admin user added" << endl;
+        currentAdminRow++;
+        return true;
+    } else if (userIn == 2){
+         if(currentUserRow > 5) {
+            cout << "sorry the users list is full" << endl;
+            return false;
+        }
+        cout << "Please input the new user name: ";
+                cin >> newUserName;
+        cout << "please input new password: ";
+            cin >> newUserPassword;
+
+        viewOnly[currentUserRow][0] = newUserName;
+        viewOnly[currentUserRow][1] = to_string(hashPassword(newUserPassword));
+
+        cout << "new user added" << endl;
+        currentUserRow++;
+        return true;
+    } else {
+        cout << "please input something real" << endl;
+        return false;
+    }
+    return false;
+}
+
+
+
+void runApplication() {
+    Bus buses[MAX_BUSES] = {}; // to make it have zero value;
+    Driver drivers[MAX_DRIVERS] = {}; // same here
+    Route routes[MAX_ROUTES] = {};
+    unsigned short x;
+    unsigned short inputedBusId;
+    unsigned short inputedRouteId;
+    unsigned short inputedDriverId;
+    unsigned short inputedBusIdToDelete;
+    unsigned short inputedDriverIdToDelete;
+    unsigned short inputedRouetIdToDelete;
+    
+    string username;
+    string password;
+    unsigned short bruteForceCount = 0;
+    bool isLoggedIn = false;
+    bool isOk = false;
+
+
+    while(true) {
+        clearScreen();
+            const char* banner = R"(
+    ____                                                          
+   / __ )__  _______                                              
+  / __  / / / / ___/                                              
+ / /_/ / /_/ (__  )                                               
+/_____/\__,_/____/                                         __     
+   ____ ___  ____ _____  ____ _____ _____ ___  ___  ____  / /_    
+  / __ `__ \/ __ `/ __ \/ __ `/ __ `/ __ `__ \/ _ \/ __ \/ __/    
+ / / / / / / /_/ / / / / /_/ / /_/ / / / / / /  __/ / / / /_      
+/_/ /_/ /_/\__,_/_/ /_/\__,_/\__, /_/ /_/ /_/\___/_/ /_/\__/      
+   _______  _______/ /____  /____/__                              
+  / ___/ / / / ___/ __/ _ \/ __ `__ \                             
+ (__  ) /_/ (__  ) /_/  __/ / / / / /                             
+/____/\__, /____/\__/\___/_/ /_/ /_/                              
+     /____/                                                       
+)";
+
+cout << banner;
+
+
+
+if(!isLoggedIn) {
+        cout << "Welcome to bus managment syste please inpute your username and password." << endl;
+        cout << "username: ";
+        getline(cin, username);
+        cout << "password: ";
+        getline(cin, password);
+
+        isOk= authentication(username, password);
+        if(!isOk) {
+    		cout << "You are not allowed, try again" << endl;
+    		bruteForceCount++;
+    		if(bruteForceCount >= 3) break;
+
+    		cout << "\nPress Enter to try again...";
+    		cin.get();          // ← single press
+    	continue;
+		}
+
+        isLoggedIn = true;
+        bruteForceCount = 0;    
+    }
+
+    if(isOk && isViewOnly) {
+        clearScreen();
+    cout << "Hello! you are view only admin :(" << endl;
+    cout << "what do u want to do: " << endl;
+    cout << "1. get all buses" << endl;
+    cout << "2. get all drivers" << endl;
+    cout << "3. get all routes" << endl;
+    cout << "4. get Available buses." << endl;
+    cout << "5. get Available Drivers." << endl;
+    cout << "6. get bus" << endl;
+    cout << "7. get driver" << endl;
+    cout << "8. get route" << endl;
+    cout << "9. log out" << endl;
+    cout << "0. To exit" << endl;
+    cout << "Please Input what you want to do: ";
+    cin >> x;
+
+    if(x == 0) {
+        cout << "Thank you, bye!" << endl;
+        break;
+    }
+
+    clearScreen();
+
+    switch(x) {
+        case 1:
+            getAllBuses(buses);
+            break;
+        case 2:
+            getAllDrivers(drivers);
+            break;
+        case 3:
+            getAllRoutes(routes);
+            break;
+        case 4:
+            getAvailableBuses(buses);
+            break;
+        case 5:
+            getAvailableDrivers(drivers);
+            break;
+        case 6:
+            cout << "please input bus Id: ";
+            cin >> inputedBusId;
+            
+            getBus(buses, inputedBusId, routes);
+            break;
+        case 7: 
+            cout << "please input driver id: ";
+            cin >> inputedDriverId;
+            getDriver(drivers, inputedDriverId, routes);
+            break;
+        case 8:
+            cout << "please input route id: ";
+            cin >> inputedRouteId;
+            getRoute(routes, inputedRouteId); 
+            break;
+        case 9:
+        	cout << "loging out..." << endl;
+            isLoggedIn = false;
+            isOk       = false;
+            isViewOnly = false;
+            isAdmin    = false;
+            isAllowed  = false;
+            bruteForceCount = 0;
+            break;
+        default:
+            cout << "meow meow" << endl;
+            break;
+        }
+        pauseForEnter();
+        bruteForceCount = 0;
+    }
+    
+    if(isOk && isAdmin) { 
+        clearScreen();
+    cout << "the bus system administration" << endl;
+    cout << "what do u want to do: " << endl;
+    cout << "1. Add Bus" << endl;
+    cout << "2. Add Driver" << endl;
+    cout << "3. Add Route" << endl;
+    cout << "4. Assign Bus to route" << endl;
+    cout << "5. Assign Driver to route" << endl;
+    cout << "6. get all buses" << endl;
+    cout << "7. get all drivers" << endl;
+    cout << "8. get all routes" << endl;
+    cout << "9. get Available buses." << endl;
+    cout << "10. get Available Drivers." << endl;
+    cout << "11. get bus" << endl;
+    cout << "12. get driver" << endl;
+    cout << "13. get route" << endl;
+    cout << "14. remove bus" << endl;
+    cout << "15. remove driver" << endl;
+    cout << "16. remove route" << endl;
+    cout << "17. add user" << endl;
+    cout << "18. logout" << endl;
+    cout << "0. To exit" << endl;
+    cout << "Please Input what you want to do: ";
+    cin >> x;
+
+    if(x == 0) {
+        cout << "Thank you, bye!" << endl;
+        break;
+    }
+
+    clearScreen();
+
+    switch(x) {
+        case 1:
+            addBus(buses);
+            break;
+        case 2:
+            addDriver(drivers);
+            break;
+        case 3:
+            addRoute(routes);
+            break;
+        case 4: 
+            cout << "please input bus Id: ";
+            cin >> inputedBusId;
+            cout << "please input route Id: ";
+            cin >> inputedRouteId;
+
+            AssignBus(buses, inputedBusId, routes, inputedRouteId);
+            break;
+        case 5:
+            cout << "please input Driver Id: ";
+            cin >> inputedDriverId;
+            cout << "please input route Id: ";
+            cin >> inputedRouteId;
+
+            AssignDriver(drivers, inputedDriverId, routes, inputedRouteId);
+            break;
+        case 6:
+            getAllBuses(buses);
+            break;
+        case 7:
+            getAllDrivers(drivers);
+            break;
+        case 8:
+            getAllRoutes(routes);
+            break;
+        case 9:
+            getAvailableBuses(buses);
+            break;
+        case 10:
+            getAvailableDrivers(drivers);
+            break;
+        case 11:
+            cout << "please input bus Id: ";
+            cin >> inputedBusId;
+            
+            getBus(buses, inputedBusId, routes);
+            break;
+        case 12: 
+            cout << "please input driver id: ";
+            cin >> inputedDriverId;
+            getDriver(drivers, inputedDriverId, routes);
+            break;
+        case 13:
+            cout << "please input route id: ";
+            cin >> inputedRouteId;
+            getRoute(routes, inputedRouteId); 
+            break;
+        case 14:
+            cout << "please input the bus id you want to delete: ";
+            cin >> inputedBusIdToDelete;
+            removeBus(buses,inputedBusIdToDelete);
+            break;
+        case 15:
+            cout << "please input the driver id you want to delete: ";
+            cin >> inputedDriverIdToDelete;
+            removeDriver(drivers, inputedDriverIdToDelete);
+            break;
+        case 16:
+            cout << "please input the route id you want to remove: ";
+            cin >> inputedRouetIdToDelete;
+            removeRoute(routes, inputedRouetIdToDelete);
+            break;
+        case 17:
+            addUser();
+            break;
+        case 18:
+        	cout << "Logging out..." << endl;
+            isLoggedIn = false;
+            isOk       = false;
+            isViewOnly = false;
+            isAdmin    = false;
+            isAllowed  = false;
+            bruteForceCount = 0;
+            break;
+        default:
+            cout << "meow meow" << endl;
+            break;
+        }
+        pauseForEnter();
+    }
+
+}
+}
+
