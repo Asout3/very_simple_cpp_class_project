@@ -325,8 +325,9 @@ void getAvailableDrivers(Driver driver[]) {
             cout << "		Showing deleted driver: " << i << endl;
             cout << "+==================================+" << endl;
             continue;
-            cout << " " << endl;
         }
+
+        if(!driver[i].isAvailable) continue;
 
         cout << " " << endl;
         cout << "============driver Id " << i << "===========" << endl;
@@ -496,7 +497,7 @@ bool getRoute(Route route[], unsigned short id) {
         cout << "From: " << route[id].busStartingPoint << endl;
         cout << "to: " << route[id].busDestinationPoint << endl;
         cout << "Distance: " << route[id].distanceInKm << endl;
-        if(route[id].assignedBus.isAvailable){
+        if(route[id].assignedBus.busId != 0 || !route[id].assignedBus.isAvailable){
             cout << "Assigned bus Id: " << route[id].assignedBus.busId << endl;
             cout << "Assigned bus seat capacity: " << route[id].assignedBus.busSeatCapacity << endl;
             cout << "Is the bus Available: False" << endl;
@@ -504,7 +505,7 @@ bool getRoute(Route route[], unsigned short id) {
             cout << "Bus is not assigned to this route" << endl;
         }
 
-        if(route[id].assignedDriver.isAvailable) {
+        if(route[id].assignedDriver.driverId != 0 || !route[id].assignedDriver.isAvailable) {
             cout << "Assigned Driver full name: " << route[id].assignedDriver.driverFullName << endl;
             cout << "Assigned Driver id: " << route[id].assignedDriver.driverId << endl;
             cout << "Is the driver Available: false" << endl;
@@ -726,7 +727,7 @@ bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
         return true;
     }
 
-    for(int i = 0; i < 10000; i++){
+    for(int i = 0; i < currentBusId; i++){
         if(bus[i].isAvailable) {
             BusesId = i;
             ok = AssignBus(bus, BusesId, route, rc);
@@ -738,7 +739,7 @@ bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
     }
 
     if(ok) {
-    for(int i = 0; i < 10000; i++){
+    for(int i = 0; i < currentDriverId; i++){
         if(driver[i].isAvailable) {
             DriversId = i;
             ok1 = AssignDriver(driver, DriversId, route, rc);
@@ -769,7 +770,7 @@ bool MatchRoute(Route route[], unsigned short rc, Bus bus[], Driver driver[]) {
 // this function does nothing but remove bus it just makes a bool false in the struct and that is it.
 // it just checks some shit and like make a bool true that is it.
 bool removeBus(Bus bus[], unsigned short id) {
-	if (id >= currentBusId || !bus[id].busId) {
+	if (id >= currentBusId) {
 		cout << " " << endl;
 		cout << "+===========================+" << endl;
         cout << "   This bus doesn't exist" << endl;
@@ -777,6 +778,12 @@ bool removeBus(Bus bus[], unsigned short id) {
         cout << " " << endl;
         return false;
     }
+
+    cout << " " << endl;
+		cout << "+===========================+" << endl;
+        cout << "   Bus deleted successfully" << endl;
+        cout << "+============================+" << endl;
+        cout << " " << endl;
 
     bus[id].isBusDeleted = true;
     return true;
@@ -793,14 +800,11 @@ bool removeDriver(Driver driver[], unsigned short id) {
         return false;
     }
 
-    if(!driver[id].driverId){
-    	cout << " " << endl;
-    	cout << "+==========================+" << endl;
-        cout << "  This bus doesn't exist" << endl;
-        cout << "+===========================+" << endl;
-        cout << " " << endl;
-        return false;
-    }
+    cout << " " << endl;
+    cout << "+==================================+" << endl;
+    cout << "  This driver deleted successfully" << endl;
+    cout << "+==================================+" << endl;
+    cout << " " << endl;
 
     driver[id].isDriverDeleted = true;
     return true;
@@ -808,7 +812,7 @@ bool removeDriver(Driver driver[], unsigned short id) {
 
 // this is the same as before it just remove route okay!!!
 bool removeRoute(Route route[], unsigned short id) {
-	if (id >= currentRouteId || !route[id].routeId ) {                     
+	if (id >= currentRouteId) {                     
         cout << " " << endl;
         cout << "+==========================+" << endl;
         cout << "  This route doesn't exist" << endl;
@@ -951,7 +955,7 @@ bool addUser() {
     cin >> userIn;
 
     if(userIn == 1) {
-        if(currentAdminRow > 3) {
+        if(currentAdminRow >= 3) {
             cout << "Sorry the admin user list is full" << endl;
             return false;
         }
@@ -971,7 +975,7 @@ bool addUser() {
         currentAdminRow++;
         return true;
     } else if (userIn == 2){
-         if(currentUserRow > 5) {
+         if(currentUserRow >= 5) {
             cout << "sorry the users list is full" << endl;
             return false;
         }

@@ -1,0 +1,122 @@
+#include <iostream>
+#include <limits>
+#include <fstream>
+
+using namespace std;
+
+size_t hashPassword(const string& password) {
+	  return std::hash<string>{}(password);
+	}
+
+int main() {
+	
+	ofstream out("Files/output.txt", ios::app);
+	if(!out.is_open()) {
+		cout << "file is not opend" << endl;
+		return 1;
+	}
+
+	string mm;
+	cout << "please input smt: ";
+	cin >> mm;
+
+	out << hashPassword(mm) << endl;
+	
+	cout << "done writing the file" << endl;
+
+	string ts;
+	cout << "please input the passowrd: ";
+	cin >> ts;
+	size_t comp = hashPassword(ts);
+
+	ifstream in("Files/output.txt");
+	if(!in.is_open()){
+		cout << "file couldn't be opend" << endl;
+		return 1;
+	}
+	size_t word = 0;
+	if(in >> word){
+		cout << word << endl;
+	} else {
+		cout << "file is empty" << endl;
+	}
+
+
+
+	if(comp == word) {
+		cout << "congrats it works" << endl;
+	} else {
+		cout << "nah" << endl;
+	}
+
+	return 0;
+}
+
+
+
+
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+#include <string>
+
+using namespace std;
+
+int main() {
+    ofstream out("Files/table.txt");
+
+    if(!out){ 
+        cout << "open failed\n";
+        return 1; 
+     }
+
+     // like push things to the left it is what it does if it were right it would push us to the right.
+    out << left << std::setfill('*');   
+
+    // this is like g
+    out << setw(20) << "Name"
+        << setw(10) << "Age"
+        << setw(15) << "Role" << "\n";
+
+    // rows
+    out << std::setw(20) << "Alice"
+        << std::setw(10) << 21
+        << std::setw(15) << "admin" << "\n";
+
+    out << std::setw(20) << "Bob"
+        << std::setw(10) << 19
+        << std::setw(15) << "student" << "\n";
+
+    out.close();
+    return 0;
+}
+
+#include <fstream>
+#include <sstream>
+#include <iostream>
+
+
+int main() {
+    std::ifstream in("Files/table.txt");
+    if (!in) { std::cerr << "open failed\n"; return 1; }
+
+    std::string line;
+    // get line is better it reads until \n and also the eof is a bug because eof becomes true after a failed read.
+    while (std::getline(in, line)) {          // loop over rows
+        std::istringstream psss(line);
+        std::string name, role;
+        int age;
+
+
+    if (psss >> name) {              // did we get a name?
+        if (psss >> age) {           // did we get an age?
+            if (psss >> role) {      // did we get a role?
+                std::cout << "Name=" << name
+                          << "  Age=" << age
+                          << "  Role=" << role << "\n";
+            }
+        }
+        }
+    }
+    return 0;
+}       
