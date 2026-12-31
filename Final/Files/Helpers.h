@@ -5,6 +5,7 @@
 #include <iomanip>
 #include "Bus.h"
 #include "Driver.h"
+#include "Route.h"
 
 using namespace std;
 
@@ -359,9 +360,12 @@ if(!isLoggedIn) {
             d.addDriver();
             break;
             }
-        case 3:
-            //addRoute(routes);
-            break;
+        case 3:{
+              Route r;
+              r.addRoute();
+              break;
+            }
+           
         case 4: 
             //cout << "please input bus Id: ";
             //cin >> inputedBusId;

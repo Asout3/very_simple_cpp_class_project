@@ -1,2 +1,0 @@
-Driver id           Driver full name              favorable distance  driver availbility                 
-1                   Tilahum fewww                 342                 1                                  
