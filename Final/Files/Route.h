@@ -31,15 +31,10 @@ public:
     cin >> distanceInKm;
 
     ifstream in("Routes.txt");
-    
-    bool firstTime = true;
+
     if(!in) {
         cout << "table never existed creating table" << endl;
-        fstream out("Routes.txt");
-        if(first) {
-            firstTime = false;
-            continue
-        }
+        fstream out("Routes.txt", ios::app);
         out << left << setfill(' ');
     out << setw(6)  << "ID"
     << setw(18) << "Start"

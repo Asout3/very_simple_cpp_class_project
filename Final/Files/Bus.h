@@ -15,6 +15,7 @@ class Bus {
     bool isBusDeleted = false;
 
 public:
+
     Bus() {}
     bool addBus() {
     cout << "please enter bus seat capacity: ";
@@ -68,5 +69,9 @@ public:
 
     out.close();
     return true;
-}
+    }
+
+    bool AssignBus() {
+        
+    }
 };

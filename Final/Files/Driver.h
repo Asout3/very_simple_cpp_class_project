@@ -35,10 +35,10 @@ public:
         cout << "table never existed creating table" << endl;
         fstream out("Drivers.txt", ios::app);
         out << left << setfill(' ');
-        out << setw(20) << "Driver id"
-            << setw(30) << "Driver full name"
-            << setw(20) << "favorable distance"
-            << setw(38) << "driver availbility" << "\n";      
+        out << setw(15) << "id"
+            << setw(25) << "full name"
+            << setw(15) << "fav distance"
+            << setw(28) << "driver availbility" << "\n";      
         out.close();          
     }
 
@@ -71,7 +71,7 @@ public:
 
     out << left << setfill(' ');
     
-    out << setw(20) << id << setw(30) << driverFullName << setw(20) << driverFavorableDistance << setw(38) << isAvailable << "\n";
+    out << setw(15) << id << setw(25) << driverFullName << setw(15) << driverFavorableDistance << setw(28) << isAvailable << "\n";
 
     out.close();
     return true;
