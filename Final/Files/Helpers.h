@@ -4,6 +4,7 @@
 #include <limits>
 #include <iomanip>
 #include "Bus.h"
+#include "Driver.h"
 
 using namespace std;
 
@@ -353,8 +354,11 @@ if(!isLoggedIn) {
             break;
             }
         case 2:
-            //addDriver(drivers);
+            {
+            Driver d;
+            d.addDriver();
             break;
+            }
         case 3:
             //addRoute(routes);
             break;
