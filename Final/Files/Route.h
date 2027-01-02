@@ -1,28 +1,29 @@
-#pragma once
-#include <iostream>
-#include <fstream>
-#include <sstream>
-#include <limits>
-#include <iomanip>
-#include <string>
+#pragma once // the reason this is used is because it doesn't compile because
+             // the files '#includes "files"' copies and paste so we got to fix
+             // it.
 #include "Bus.h"
 #include "Driver.h"
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <sstream>
+#include <string>
 
 using namespace std;
 
 class Route {
-    string busStartingPoint;
-    string busDestinationPoint;
-    float distanceInKm;
-    bool isRouteDeleted = false;
+  string busStartingPoint;
+  string busDestinationPoint;
+  float distanceInKm;
 
-    Bus assignedBus;
-    Driver assignedDriver;
+  Bus assignedBus;
+  Driver assignedDriver;
 
 public:
-    Route() {}
-    bool addRoute() {
-    cin.ignore(); 
+  Route() {}
+  bool addRoute() {
+    cin.ignore();
     cout << "please Input route starting point: ";
     getline(cin, busStartingPoint);
     cout << "Please Input route stooping point: ";
@@ -32,55 +33,50 @@ public:
 
     ifstream in("Routes.txt");
 
-    if(!in) {
-        cout << "table never existed creating table" << endl;
-        fstream out("Routes.txt", ios::app);
-        out << left << setfill(' ');
-    out << setw(6)  << "ID"
-    << setw(18) << "Start"
-    << setw(18) << "Dest"
-    << setw(10) << "Dist"
-    << setw(10) << "Bus"
-    << setw(10) << "Driver" << "\n";
-    out.close();   
+    if (!in) {
+      cout << "table never existed creating table" << endl;
+      fstream out("Routes.txt", ios::app);
+      out << left << setfill(' ');
+      out << setw(6) << "ID" << setw(18) << "Start" << setw(18) << "Dest"
+          << setw(10) << "Dist" << setw(10) << "Bus" << setw(10) << "Driver"
+          << "\n";
+      out.close();
     }
 
     string line;
     int id = 0;
     bool first = true;
-    while(getline(in, line)){
-        if(first) {
-            first = false;
-            continue;
-        }
-        istringstream busId(line);
-        int tempId;
-        if(!(busId >> tempId)){
-            cout << "something went wrong reading a row, skipping" << endl;
-            continue;
-        }
-        id = tempId;            
-    }   
+    while (getline(in, line)) {
+      if (first) {
+        first = false;
+        continue;
+      }
+      istringstream busId(line);
+      int tempId;
+      if (!(busId >> tempId)) {
+        cout << "something went wrong reading a row, skipping" << endl;
+        continue;
+      }
+      id = tempId;
+    }
 
     id++;
 
     fstream out("Routes.txt", ios::app);
 
-    if(!out.is_open()){
-        cout << "sorry the fine didn't open" << endl;
-        return false;
+    if (!out.is_open()) {
+      cout << "sorry the fine didn't open" << endl;
+      return false;
     }
 
     out << left << setfill(' ');
-    
-    out << setw(6)  << id
-    << setw(18) << busStartingPoint
-    << setw(18) << busDestinationPoint
-    << setw(10) << distanceInKm
-    << setw(10) << "wait"
-    << setw(10) << "wait" << "\n";
+
+    out << setw(6) << id << setw(18) << busStartingPoint << setw(18)
+        << busDestinationPoint << setw(10) << distanceInKm << setw(10) << "wait"
+        << setw(10) << "wait" << "\n";
 
     out.close();
     return true;
-}
+  }
+
 };

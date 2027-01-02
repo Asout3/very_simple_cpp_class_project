@@ -1,0 +1,4 @@
+ID    Start             Dest              Dist      Bus       Driver    
+1     Addis Ababa       Jimma             353       wait      wait      
+2     Addis ababa       Bahir dar         484       wait      wait      
+3     Bahir dar         Gambella          792       wait      wait      

@@ -1,79 +1,79 @@
 #pragma once
-#include <iostream>
 #include <fstream>
-#include <sstream>
-#include <limits>
 #include <iomanip>
+#include <iostream>
+#include <limits>
+#include <sstream>
 #include <string>
 
 using namespace std;
 
 class Driver {
-    string driverFullName;
-    unsigned short driverId;
-    float driverFavorableDistance;
-    bool isAvailable;
-    bool isDriverDeleted = false;
+  string driverFullName;
+  unsigned short driverId;
+  float driverFavorableDistance;
+  bool isAvailable;
 
 public:
-    Driver() {}
-    bool addDriver() {
-     cin.ignore();    
+  Driver() {}
+  bool addDriver() {
+    cin.ignore();
     cout << "Please enter the driver full name: ";
     getline(cin, driverFullName);
     cout << "please enter the driver favorable distance: ";
     cin >> driverFavorableDistance;
 
-    if(driverFavorableDistance > 800 || driverFavorableDistance < 20){
-        cout << "There is a problem in the favorable distance it is either to large or too small" << endl;
-        return false;
+    if (driverFavorableDistance > 800 || driverFavorableDistance < 20) {
+      cout << "There is a problem in the favorable distance it is either to "
+              "large or too small"
+           << endl;
+      return false;
     }
 
     ifstream in("Drivers.txt");
-    
-    if(!in) {
-        cout << "table never existed creating table" << endl;
-        fstream out("Drivers.txt", ios::app);
-        out << left << setfill(' ');
-        out << setw(15) << "id"
-            << setw(25) << "full name"
-            << setw(15) << "fav distance"
-            << setw(28) << "driver availbility" << "\n";      
-        out.close();          
+
+    if (!in) {
+      cout << "table never existed creating table" << endl;
+      fstream out("Drivers.txt", ios::app);
+      out << left << setfill(' ');
+      out << setw(15) << "id" << setw(25) << "full name" << setw(15)
+          << "fav distance" << setw(28) << "driver availbility" << "\n";
+      out.close();
     }
 
     string line;
     int id = 0;
     bool first = true;
-    while(getline(in, line)){
-        if(first) {
-            first = false;
-            continue;
-        }
-        istringstream busId(line);
-        int tempId;
-        if(!(busId >> tempId)){
-            cout << "something went wrong reading a row, skipping" << endl;
-            continue;
-        }
-        id = tempId;            
-    }   
+    while (getline(in, line)) {
+      if (first) {
+        first = false;
+        continue;
+      }
+      istringstream busId(line);
+      int tempId;
+      if (!(busId >> tempId)) {
+        cout << "something went wrong reading a row, skipping" << endl;
+        continue;
+      }
+      id = tempId;
+    }
 
     id++;
     isAvailable = true;
 
     fstream out("Drivers.txt", ios::app);
 
-    if(!out.is_open()){
-        cout << "sorry the fine didn't open" << endl;
-        return false;
+    if (!out.is_open()) {
+      cout << "sorry the fine didn't open" << endl;
+      return false;
     }
 
     out << left << setfill(' ');
-    
-    out << setw(15) << id << setw(25) << driverFullName << setw(15) << driverFavorableDistance << setw(28) << isAvailable << "\n";
+
+    out << setw(15) << id << setw(25) << driverFullName << setw(15)
+        << driverFavorableDistance << setw(28) << isAvailable << "\n";
 
     out.close();
     return true;
-}
+  }
 };

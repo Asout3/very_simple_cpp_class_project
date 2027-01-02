@@ -1,11 +1,10 @@
-#include <iostream>
 #include "./Files/Helpers.h"
+#include <iostream>
 
 using namespace std;
 
-
 int main() {
-    helper h = helper();
-    h.runApplication();
-    return 0;
+  helper h = helper();
+  h.runApplication();
+  return 0;
 }

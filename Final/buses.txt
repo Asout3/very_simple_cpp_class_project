@@ -1,0 +1,5 @@
+Id                  bus Seat Capacity   isAvailable         
+2                   30                  1                   
+4                   56                  1                   
+5                   45                  1                   
+6                   76                  1                   
