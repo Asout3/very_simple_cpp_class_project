@@ -3,3 +3,4 @@ Id                  bus Seat Capacity   isAvailable
 4                   56                  1                   
 5                   45                  1                   
 6                   76                  1                   
+7                   32                  1                   

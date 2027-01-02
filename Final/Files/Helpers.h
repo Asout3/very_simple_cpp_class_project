@@ -394,8 +394,11 @@ public:
           break;
         }
         case 7:
-          // getAllDrivers(drivers);
+        {
+          Driver d;
+          d.getAllDrivers();
           break;
+        }
         case 8:
           // getAllRoutes(routes);
           break;
@@ -415,15 +418,22 @@ public:
           break;
           }
         case 12:
-          // cout << "please input driver id: ";
-          // cin >> inputedDriverId;
-          // getDriver(drivers, inputedDriverId, routes);
-          break;
+          {
+            cout << "please input driver id: ";
+            cin >> inputedDriverId;
+
+            Driver d;
+            d.getDriver(inputedDriverId);
+            break;
+          }
         case 13:
-          // cout << "please input route id: ";
-          // cin >> inputedRouteId;
-          // getRoute(routes, inputedRouteId);
+          {
+          cout << "please input the route you want to get: ";
+          cin >> inputedRouteId;
+          Route r;
+          r.getRoute(inputedRouteId);
           break;
+          }
         case 14: {
           Bus b;
           cout << "input the bus id you want to remove: " << endl;
@@ -432,14 +442,15 @@ public:
           break;
         }
         case 15:
-          // cout << "please input the driver id you want to delete: ";
-          // cin >> inputedDriverIdToDelete;
-          // removeDriver(drivers, inputedDriverIdToDelete);
+          {
+          cout << "please input the driver id you want to delete: ";
+          cin >> inputedDriverIdToDelete;
+
+          Driver d;
+          d.removeDriver(inputedDriverIdToDelete);
           break;
+          }
         case 16:
-          // cout << "please input the route id you want to remove: ";
-          // cin >> inputedRouetIdToDelete;
-          // removeRoute(routes, inputedRouetIdToDelete);
           break;
         case 17:
           addUser();

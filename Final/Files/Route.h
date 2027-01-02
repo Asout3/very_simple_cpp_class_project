@@ -24,10 +24,10 @@ public:
   Route() {}
   bool addRoute() {
     cin.ignore();
-    cout << "please Input route starting point: ";
-    getline(cin, busStartingPoint);
-    cout << "Please Input route stooping point: ";
-    getline(cin, busDestinationPoint);
+    cout << "please Input route starting point use underscore _ for space: ";
+    cin >> busStartingPoint;
+    cout << "Please Input route stooping point use underscore _ for space: ";
+    cin >> busStartingPoint;
     cout << "please Input the route distance: ";
     cin >> distanceInKm;
 
@@ -77,6 +77,56 @@ public:
 
     out.close();
     return true;
+  }
+
+  void getRoute(unsigned short _id) {
+    ifstream in("Routes.txt");
+
+    string line;
+    bool first = true;
+    bool found = false;
+    while (getline(in, line)) {
+      if (first) {
+        first = false;
+        continue;
+      }
+
+      istringstream getRow(line);
+      unsigned short tempId = 0;
+      string busSPoint = "";
+      string busDPoint = "";
+      unsigned short Dis = 0;
+
+      if (!(getRow >> tempId)) {
+        cout << "something went wrong reading a row, skipping" << endl;
+        continue;
+      } 
+
+      if (tempId != _id) {
+        cout << "cout didn't match id: " << _id << endl;
+        continue;
+      }
+
+      if (!(getRow >> busSPoint)){
+        cout << "smt wront with the busSPoint" << endl;
+        continue;
+      } else if (!(getRow >> busDPoint)) {
+        cout << "smt wrong with the bus d point" << endl;
+        continue;
+      } else if (!(getRow >> Dis)) {
+        cout << "smt wrong with the dist" << endl;
+        continue;
+      } else {
+        cout << "meow" << endl;
+      }
+
+      found = true;
+      cout << left << setfill(' ');
+      cout << setw(6) << "ID" << setw(18) << "Start" << setw(18) << "Dest"
+          << setw(10) << "Dist" << "\n";
+      cout << setw(6) << _id << setw(18) << busSPoint << setw(18) << busDPoint << setw(10) << Dis << endl;
+    }
+    if(!found) cout << "couldn't find the id" << endl;
   }
 
 };

@@ -1,5 +1,3 @@
 id             full name                fav distance   driver availbility          
-1              Nahom getu               344            1                           
-2              Belachew zergaw          576            1                           
-3              Abayneh shimles          150            1                           
-4              Nahom                    344            1                           
+1              Nahom getu               345            1                           
+3              abayneh zergaw           700            1                           
