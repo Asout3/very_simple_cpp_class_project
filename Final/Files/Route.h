@@ -27,7 +27,7 @@ public:
     cout << "please Input route starting point use underscore _ for space: ";
     cin >> busStartingPoint;
     cout << "Please Input route stooping point use underscore _ for space: ";
-    cin >> busStartingPoint;
+    cin >> busDestinationPoint;
     cout << "please Input the route distance: ";
     cin >> distanceInKm;
 
@@ -38,8 +38,7 @@ public:
       fstream out("Routes.txt", ios::app);
       out << left << setfill(' ');
       out << setw(6) << "ID" << setw(18) << "Start" << setw(18) << "Dest"
-          << setw(10) << "Dist" << setw(10) << "Bus" << setw(10) << "Driver"
-          << "\n";
+          << setw(10) << "Dist" << "\n";
       out.close();
     }
 
@@ -72,8 +71,7 @@ public:
     out << left << setfill(' ');
 
     out << setw(6) << id << setw(18) << busStartingPoint << setw(18)
-        << busDestinationPoint << setw(10) << distanceInKm << setw(10) << "wait"
-        << setw(10) << "wait" << "\n";
+        << busDestinationPoint << setw(10) << distanceInKm << "\n";
 
     out.close();
     return true;
@@ -99,11 +97,17 @@ public:
 
       if (!(getRow >> tempId)) {
         cout << "something went wrong reading a row, skipping" << endl;
+        cout << "from the if: " << tempId << endl;
         continue;
       } 
 
+      cout << "out side " << tempId << endl;
+      cout << tempId << endl;
+      cout << _id << endl;
+
       if (tempId != _id) {
-        cout << "cout didn't match id: " << _id << endl;
+        cout << "cout didn't match id: " << tempId << "with main id: " << _id << endl;
+        cout << "trying again" << endl;
         continue;
       }
 

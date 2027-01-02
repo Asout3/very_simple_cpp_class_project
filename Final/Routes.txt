@@ -1,0 +1,5 @@
+ID    Start             Dest              Dist      
+1     Addis_ababa       Jimma             300       
+2     Jimma             Gambella          500       
+3     Addis_ababa       Gonder            700       
+4     Gonder            Bahir_dar         200       
