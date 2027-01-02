@@ -96,41 +96,28 @@ public:
       unsigned short Dis = 0;
 
       if (!(getRow >> tempId)) {
-        cout << "something went wrong reading a row, skipping" << endl;
-        cout << "from the if: " << tempId << endl;
         continue;
-      } 
-
-      cout << "out side " << tempId << endl;
-      cout << tempId << endl;
-      cout << _id << endl;
+      }
 
       if (tempId != _id) {
-        cout << "cout didn't match id: " << tempId << "with main id: " << _id << endl;
-        cout << "trying again" << endl;
         continue;
       }
 
-      if (!(getRow >> busSPoint)){
-        cout << "smt wront with the busSPoint" << endl;
+      if (!(getRow >> busSPoint)) {
         continue;
       } else if (!(getRow >> busDPoint)) {
-        cout << "smt wrong with the bus d point" << endl;
         continue;
       } else if (!(getRow >> Dis)) {
-        cout << "smt wrong with the dist" << endl;
         continue;
-      } else {
-        cout << "meow" << endl;
       }
-
       found = true;
       cout << left << setfill(' ');
       cout << setw(6) << "ID" << setw(18) << "Start" << setw(18) << "Dest"
-          << setw(10) << "Dist" << "\n";
-      cout << setw(6) << _id << setw(18) << busSPoint << setw(18) << busDPoint << setw(10) << Dis << endl;
+           << setw(10) << "Dist" << "\n";
+      cout << setw(6) << _id << setw(18) << busSPoint << setw(18) << busDPoint
+           << setw(10) << Dis << endl;
     }
-    if(!found) cout << "couldn't find the id" << endl;
+    if (!found)
+      cout << "couldn't find the id" << endl;
   }
-
 };

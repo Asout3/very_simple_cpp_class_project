@@ -95,7 +95,8 @@ public:
       string lastName = "";
       unsigned short favDis = 0;
 
-      if (!(getRow >> tempId) || !(getRow >> firstName) || !(getRow >> lastName) || !(getRow >> favDis)) {
+      if (!(getRow >> tempId) || !(getRow >> firstName) ||
+          !(getRow >> lastName) || !(getRow >> favDis)) {
         cout << "something went wrong reading a row, skipping" << endl;
         continue;
       }
@@ -109,53 +110,56 @@ public:
       cout << left << setfill(' ');
       cout << setw(15) << "id" << setw(25) << "full name" << setw(15)
            << "fav distance" << endl;
-      cout << setw(15) << _id << setw(25) << fullName << setw(15) << favDis << endl;
+      cout << setw(15) << _id << setw(25) << fullName << setw(15) << favDis
+           << endl;
     }
-    if(!found) cout << "couldn't find the id" << endl;
+    if (!found)
+      cout << "couldn't find the id" << endl;
   }
 
   void getAllDrivers() {
-     ifstream in("Drivers.txt");
+    ifstream in("Drivers.txt");
 
-    if(!in){
+    if (!in) {
       cout << "file couldn't read" << endl;
     }
 
     bool firstl = true;
-    if(firstl) {
+    if (firstl) {
       cout << left << setfill(' ');
       cout << setw(15) << "id" << setw(25) << "full name" << setw(15)
            << "fav distance" << endl;
       firstl = false;
     }
-          string line;
-          bool first = true;
-     while (getline(in, line)) {
+    string line;
+    bool first = true;
+    while (getline(in, line)) {
       if (first) {
         first = false;
         continue;
       }
-     istringstream getRow(line);
+      istringstream getRow(line);
       unsigned short tempId = 0;
       string firstName = "";
       string lastName = "";
       unsigned short favDis = 0;
 
-      if (!(getRow >> tempId) || !(getRow >> firstName) || !(getRow >> lastName) || !(getRow >> favDis)) {
+      if (!(getRow >> tempId) || !(getRow >> firstName) ||
+          !(getRow >> lastName) || !(getRow >> favDis)) {
         cout << "something went wrong reading a row, skipping" << endl;
         continue;
       }
 
       string fullName = firstName + " " + lastName;
       cout << left << setfill(' ');
-      cout << setw(15) << tempId << setw(25) << fullName << setw(15) << favDis << endl;
+      cout << setw(15) << tempId << setw(25) << fullName << setw(15) << favDis
+           << endl;
     }
   }
 
-
   void removeDriver(unsigned short _id) {
     ifstream in("Drivers.txt");
-    if(!in){
+    if (!in) {
       cout << "sorry the diriver table doesn't exist." << endl;
       return;
     }
@@ -164,8 +168,8 @@ public:
     string line = "";
     bool found = false;
     bool first = true;
-    while(getline(in, line)) {
-      if(first){
+    while (getline(in, line)) {
+      if (first) {
         first = false;
         cout << "copying first line" << endl;
         kept.push_back(line);
@@ -178,12 +182,13 @@ public:
       string lastName = "";
       unsigned short favDis = 0;
 
-      if (!(getRow >> tempId) || !(getRow >> firstName) || !(getRow >> lastName) || !(getRow >> favDis)) {
+      if (!(getRow >> tempId) || !(getRow >> firstName) ||
+          !(getRow >> lastName) || !(getRow >> favDis)) {
         cout << "something went wrong reading a row" << endl;
         kept.push_back(line);
       }
 
-      if(tempId == _id){
+      if (tempId == _id) {
         found = true;
         continue;
       }
@@ -192,13 +197,13 @@ public:
     }
     in.close();
 
-    if(!found){
+    if (!found) {
       cout << "id not found" << endl;
       return;
     }
 
     ofstream out("Drivers.txt", ios::trunc);
-    for(size_t i = 0; i < kept.size(); i++) {
+    for (size_t i = 0; i < kept.size(); i++) {
       out << kept[i] << '\n';
       cout << "lets see: " << kept[i] << '\n';
     }

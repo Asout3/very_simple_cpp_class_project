@@ -120,36 +120,35 @@ public:
   void getAllBuses() {
     ifstream in("buses.txt");
 
-    if(!in){
+    if (!in) {
       cout << "file couldn't read" << endl;
     }
 
     bool first = true;
-    if(first) {
+    if (first) {
       cout << left << setfill(' ');
-      cout << setw(20) <<"Id" << setw(20) << "bus Seat Capacity" << endl;
+      cout << setw(20) << "Id" << setw(20) << "bus Seat Capacity" << endl;
       first = false;
     }
 
     string line;
     unsigned short busId = 0;
     unsigned short busSeatCapacity = 0;
-    while(getline(in,line)) {
+    while (getline(in, line)) {
       istringstream row(line);
-     
-      
-      if(!(row >> busId)){
-        //cout << "malformed cap skipping!" << endl;
+
+      if (!(row >> busId)) {
+        // cout << "malformed cap skipping!" << endl;
         continue;
       } else {
-         cout << left << setfill(' ');
-        cout << setw(20) <<   busId << setw(20);
+        cout << left << setfill(' ');
+        cout << setw(20) << busId << setw(20);
       }
-      if(!(row >> busSeatCapacity)) {
-        //cout << "malformed seat skipping!" << endl;
+      if (!(row >> busSeatCapacity)) {
+        // cout << "malformed seat skipping!" << endl;
         continue;
       } else {
-        cout <<busSeatCapacity << "\n";
+        cout << busSeatCapacity << "\n";
       }
     }
   }
@@ -157,36 +156,37 @@ public:
   void getBus(unsigned short _id) {
     ifstream in("buses.txt");
 
-    if(!in){
+    if (!in) {
       cout << "file couldn't read" << endl;
     }
 
     bool first = true;
     bool found = false;
-    if(first) {
+    if (first) {
       first = false;
     }
 
     string line;
     unsigned short tempId = 0;
     unsigned short busSeatCapacity = 0;
-    while(getline(in,line)){
+    while (getline(in, line)) {
       istringstream row(line);
-      if(first) continue;
-      if(!(row >> tempId) || !(row >> busSeatCapacity)) {
+      if (first)
+        continue;
+      if (!(row >> tempId) || !(row >> busSeatCapacity)) {
         cout << "searching" << endl;
         continue;
       }
-      if(tempId != _id) {
+      if (tempId != _id) {
         cout << "doesn't match skiiping" << endl;
         continue;
       }
       found = true;
       cout << left << setfill(' ');
-      cout << setw(20) <<"Id" << setw(20) << "bus Seat Capacity" << endl;
+      cout << setw(20) << "Id" << setw(20) << "bus Seat Capacity" << endl;
       cout << setw(20) << _id << setw(20) << busSeatCapacity << endl;
     }
-    if(!found) {
+    if (!found) {
       cout << "bus Id Counldn't be found" << endl;
     }
   }

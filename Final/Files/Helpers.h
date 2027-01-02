@@ -389,12 +389,11 @@ public:
           // AssignDriver(drivers, inputedDriverId, routes, inputedRouteId);
           break;
         case 6: {
-           Bus b;
+          Bus b;
           b.getAllBuses();
           break;
         }
-        case 7:
-        {
+        case 7: {
           Driver d;
           d.getAllDrivers();
           break;
@@ -408,32 +407,29 @@ public:
         case 10:
           // getAvailableDrivers(drivers);
           break;
-        case 11:
-          {
+        case 11: {
           cout << "please input bus Id: ";
           cin >> inputedBusId;
 
           Bus b;
           b.getBus(inputedBusId);
           break;
-          }
-        case 12:
-          {
-            cout << "please input driver id: ";
-            cin >> inputedDriverId;
+        }
+        case 12: {
+          cout << "please input driver id: ";
+          cin >> inputedDriverId;
 
-            Driver d;
-            d.getDriver(inputedDriverId);
-            break;
-          }
-        case 13:
-          {
+          Driver d;
+          d.getDriver(inputedDriverId);
+          break;
+        }
+        case 13: {
           cout << "please input the route you want to get: ";
           cin >> inputedRouteId;
           Route r;
           r.getRoute(inputedRouteId);
           break;
-          }
+        }
         case 14: {
           Bus b;
           cout << "input the bus id you want to remove: " << endl;
@@ -441,15 +437,14 @@ public:
           b.removeBus(inputedBusId);
           break;
         }
-        case 15:
-          {
+        case 15: {
           cout << "please input the driver id you want to delete: ";
           cin >> inputedDriverIdToDelete;
 
           Driver d;
           d.removeDriver(inputedDriverIdToDelete);
           break;
-          }
+        }
         case 16:
           break;
         case 17:
